@@ -1,0 +1,420 @@
+//! tAra: Tauri kabuğu. İndeks/arama mantığı `tara-cekirdek` kutusundadır.
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, RwLock};
+use std::time::Duration;
+use tara_cekirdek::indeks::{Haric, Indeks};
+use tara_cekirdek::izle::{izle, Izleyici};
+use tara_cekirdek::tarama::{suruculer, tara, varsayilan_haric, Surucu};
+use tara_cekirdek::{Sorgu, SorguCevabi};
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
+use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+struct KokAyar {
+    yol: String,
+    acik: bool,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+#[serde(rename_all = "camelCase", default)]
+struct Ayar {
+    language: String,
+    theme: String,
+    start_at_login: bool,
+    kapatinca_tepsi: bool,
+    kisayol: String,
+    /// Kullanıcı sürücü seçimine dokunmadıysa tüm sabit sürücüler indekslenir.
+    kokler_ayarli: bool,
+    kokler: Vec<KokAyar>,
+    haric: Vec<String>,
+    gizli_dahil: bool,
+    buyuk_kucuk_varsayilan: bool,
+    yolda_varsayilan: bool,
+}
+
+impl Default for Ayar {
+    fn default() -> Self {
+        Ayar {
+            language: "tr".into(),
+            theme: "system".into(),
+            start_at_login: false,
+            kapatinca_tepsi: true,
+            kisayol: "Alt+F".into(),
+            kokler_ayarli: false,
+            kokler: vec![],
+            haric: varsayilan_haric(),
+            gizli_dahil: false,
+            buyuk_kucuk_varsayilan: false,
+            yolda_varsayilan: true,
+        }
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SurucuAyar {
+    #[serde(flatten)]
+    s: Surucu,
+    acik: bool,
+}
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct DurumCevap {
+    taraniyor: bool,
+    sayi: u64,
+    toplam: usize,
+}
+
+struct Durum {
+    taraniyor: AtomicBool,
+    tekrar: AtomicBool,
+    sayac: AtomicU64,
+    iptal: AtomicBool,
+    degisim: AtomicU64,
+}
+
+struct Uyg {
+    indeks: Arc<RwLock<Indeks>>,
+    ayar: Mutex<Ayar>,
+    durum: Arc<Durum>,
+    izleyici: Mutex<Option<Izleyici>>,
+    dizin: PathBuf,
+    /// Genel kısayol kaydedilemediyse nedeni (başka bir program tutuyor olabilir).
+    kisayol_hata: Mutex<String>,
+}
+
+impl Uyg {
+    fn ayar_yolu(&self) -> PathBuf {
+        self.dizin.join("ayarlar.json")
+    }
+    fn indeks_yolu(&self) -> PathBuf {
+        self.dizin.join("indeks.bin")
+    }
+    fn ayar_kaydet(&self, a: &Ayar) {
+        let _ = std::fs::create_dir_all(&self.dizin);
+        if let Ok(s) = serde_json::to_string_pretty(a) {
+            let _ = std::fs::write(self.ayar_yolu(), s);
+        }
+    }
+}
+
+fn etkin_kokler(a: &Ayar) -> Vec<PathBuf> {
+    let list = suruculer();
+    list.into_iter()
+        .filter(|s| {
+            if !a.kokler_ayarli {
+                return s.tur == "sabit";
+            }
+            a.kokler.iter().any(|k| k.acik && k.yol.eq_ignore_ascii_case(&s.yol))
+        })
+        .map(|s| PathBuf::from(s.yol))
+        .chain(a.kokler.iter().filter(|k| k.acik && !suruculer_icinde(&k.yol)).map(|k| PathBuf::from(&k.yol)))
+        .collect()
+}
+
+/// Sürücü listesinde olmayan (ek klasör) kök mü?
+fn suruculer_icinde(yol: &str) -> bool {
+    suruculer().iter().any(|s| s.yol.eq_ignore_ascii_case(yol))
+}
+
+fn durum_gonder(app: &AppHandle) {
+    let u = app.state::<Uyg>();
+    let toplam = u.indeks.read().map(|i| i.say()).unwrap_or(0);
+    let d = DurumCevap { taraniyor: u.durum.taraniyor.load(Ordering::Relaxed), sayi: u.durum.sayac.load(Ordering::Relaxed), toplam };
+    let _ = app.emit("durum", d);
+}
+
+fn yeniden_tara_baslat(app: &AppHandle) {
+    let u = app.state::<Uyg>();
+    if u.durum.taraniyor.swap(true, Ordering::SeqCst) {
+        u.durum.tekrar.store(true, Ordering::SeqCst);
+        u.durum.iptal.store(true, Ordering::SeqCst);
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        loop {
+            let u = app.state::<Uyg>();
+            u.durum.iptal.store(false, Ordering::SeqCst);
+            u.durum.tekrar.store(false, Ordering::SeqCst);
+            u.durum.sayac.store(0, Ordering::SeqCst);
+            let ayar = u.ayar.lock().unwrap().clone();
+            let kokler = etkin_kokler(&ayar);
+            let haric = Haric::yeni(&ayar.haric, ayar.gizli_dahil);
+            *u.izleyici.lock().unwrap() = None;
+
+            let bitti = Arc::new(AtomicBool::new(false));
+            {
+                let (app2, b2) = (app.clone(), bitti.clone());
+                std::thread::spawn(move || {
+                    while !b2.load(Ordering::Relaxed) {
+                        durum_gonder(&app2);
+                        std::thread::sleep(Duration::from_millis(400));
+                    }
+                });
+            }
+            let yeni = tara(&kokler, &haric, &u.durum.sayac, &u.durum.iptal);
+            if !u.durum.iptal.load(Ordering::SeqCst) {
+                let eski = {
+                    let mut g = u.indeks.write().unwrap();
+                    std::mem::replace(&mut *g, yeni)
+                };
+                drop(eski);
+                let _ = u.indeks.read().map(|i| i.kaydet(&u.indeks_yolu()));
+                if let Ok(iz) = izle(u.indeks.clone(), kokler, haric, Arc::new(AtomicU64::new(0))) {
+                    *u.izleyici.lock().unwrap() = Some(iz);
+                }
+            }
+            bitti.store(true, Ordering::Relaxed);
+            if u.durum.tekrar.load(Ordering::SeqCst) {
+                continue;
+            }
+            u.durum.taraniyor.store(false, Ordering::SeqCst);
+            durum_gonder(&app);
+            break;
+        }
+    });
+}
+
+fn goster(app: &AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+        let _ = app.emit("odak-ara", ());
+    }
+}
+
+fn kisayol_kaydet(app: &AppHandle, k: &str) -> Result<(), String> {
+    let gs = app.global_shortcut();
+    let _ = gs.unregister_all();
+    if k.is_empty() {
+        return Ok(());
+    }
+    let sc: Shortcut = k.parse().map_err(|e| format!("{e}"))?;
+    gs.register(sc).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn get_ayar(u: State<Uyg>) -> Ayar {
+    u.ayar.lock().unwrap().clone()
+}
+
+#[tauri::command]
+fn set_ayar(app: AppHandle, u: State<Uyg>, ayar: Ayar) -> Result<Ayar, String> {
+    let eski = u.ayar.lock().unwrap().clone();
+    let tarama_degisti = eski.kokler != ayar.kokler
+        || eski.kokler_ayarli != ayar.kokler_ayarli
+        || eski.haric != ayar.haric
+        || eski.gizli_dahil != ayar.gizli_dahil;
+    if eski.start_at_login != ayar.start_at_login {
+        let al = app.autolaunch();
+        let _ = if ayar.start_at_login { al.enable() } else { al.disable() };
+    }
+    u.ayar_kaydet(&ayar);
+    *u.ayar.lock().unwrap() = ayar.clone();
+    if tarama_degisti {
+        yeniden_tara_baslat(&app);
+    }
+    Ok(ayar)
+}
+
+#[tauri::command]
+fn kisayol_ata(app: AppHandle, u: State<Uyg>, kisayol: String) -> Result<Ayar, String> {
+    let eski = u.ayar.lock().unwrap().kisayol.clone();
+    if let Err(e) = kisayol_kaydet(&app, &kisayol) {
+        let _ = kisayol_kaydet(&app, &eski);
+        return Err(e);
+    }
+    u.kisayol_hata.lock().unwrap().clear();
+    let mut a = u.ayar.lock().unwrap();
+    a.kisayol = kisayol;
+    u.ayar_kaydet(&a);
+    Ok(a.clone())
+}
+
+#[tauri::command]
+fn kisayol_hata(u: State<Uyg>) -> String {
+    u.kisayol_hata.lock().unwrap().clone()
+}
+
+#[tauri::command]
+fn suruculer_listesi(u: State<Uyg>) -> Vec<SurucuAyar> {
+    let a = u.ayar.lock().unwrap().clone();
+    suruculer()
+        .into_iter()
+        .map(|s| {
+            let acik = if a.kokler_ayarli {
+                a.kokler.iter().any(|k| k.acik && k.yol.eq_ignore_ascii_case(&s.yol))
+            } else {
+                s.tur == "sabit"
+            };
+            SurucuAyar { s, acik }
+        })
+        .collect()
+}
+
+#[tauri::command]
+async fn ara(u: State<'_, Uyg>, sorgu: Sorgu) -> Result<SorguCevabi, String> {
+    let indeks = u.indeks.clone();
+    tauri::async_runtime::spawn_blocking(move || indeks.read().map_err(|e| e.to_string())?.ara(&sorgu))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn durum(u: State<Uyg>) -> DurumCevap {
+    DurumCevap {
+        taraniyor: u.durum.taraniyor.load(Ordering::Relaxed),
+        sayi: u.durum.sayac.load(Ordering::Relaxed),
+        toplam: u.indeks.read().map(|i| i.say()).unwrap_or(0),
+    }
+}
+
+#[tauri::command]
+fn yeniden_tara(app: AppHandle) {
+    yeniden_tara_baslat(&app);
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct UygBilgi {
+    version: String,
+    platform: String,
+    ayar_dosyasi: String,
+    indeks_boyutu: u64,
+}
+
+#[tauri::command]
+fn uyg_bilgi(app: AppHandle, u: State<Uyg>) -> UygBilgi {
+    UygBilgi {
+        version: app.package_info().version.to_string(),
+        platform: std::env::consts::OS.into(),
+        ayar_dosyasi: u.ayar_yolu().to_string_lossy().into_owned(),
+        indeks_boyutu: std::fs::metadata(u.indeks_yolu()).map(|m| m.len()).unwrap_or(0),
+    }
+}
+
+pub fn run() {
+    let gizli_basla = std::env::args().any(|a| a == "--gizli");
+    tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _a, _c| goster(app)))
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec!["--gizli"])))
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, _sc, ev| {
+                    if ev.state == ShortcutState::Pressed {
+                        goster(app);
+                    }
+                })
+                .build(),
+        )
+        .setup(move |app| {
+            let dizin = app.path().app_data_dir().unwrap_or_else(|_| std::env::temp_dir().join("tara"));
+            let ayar: Ayar = std::fs::read_to_string(dizin.join("ayarlar.json"))
+                .ok()
+                .and_then(|s| serde_json::from_str(&s).ok())
+                .unwrap_or_default();
+            let indeks = Indeks::yukle(&dizin.join("indeks.bin")).unwrap_or_default();
+            let kisayol = ayar.kisayol.clone();
+            let tr = ayar.language != "en";
+            app.manage(Uyg {
+                indeks: Arc::new(RwLock::new(indeks)),
+                ayar: Mutex::new(ayar),
+                durum: Arc::new(Durum {
+                    taraniyor: AtomicBool::new(false),
+                    tekrar: AtomicBool::new(false),
+                    sayac: AtomicU64::new(0),
+                    iptal: AtomicBool::new(false),
+                    degisim: AtomicU64::new(0),
+                }),
+                izleyici: Mutex::new(None),
+                dizin,
+                kisayol_hata: Mutex::new(String::new()),
+            });
+            let handle = app.handle().clone();
+            if let Err(e) = kisayol_kaydet(&handle, &kisayol) {
+                *handle.state::<Uyg>().kisayol_hata.lock().unwrap() = e;
+            }
+
+            let ac = MenuItem::with_id(app, "ac", if tr { "Aç" } else { "Open" }, true, None::<&str>)?;
+            let cik = MenuItem::with_id(app, "cik", if tr { "Çık" } else { "Quit" }, true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&ac, &cik])?;
+            let mut tray = TrayIconBuilder::new()
+                .tooltip("tAra")
+                .menu(&menu)
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, ev| match ev.id.as_ref() {
+                    "ac" => goster(app),
+                    "cik" => app.exit(0),
+                    _ => {}
+                })
+                .on_tray_icon_event(|t, ev| {
+                    if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = ev {
+                        goster(t.app_handle());
+                    }
+                });
+            if let Some(ic) = app.default_window_icon() {
+                tray = tray.icon(ic.clone());
+            }
+            tray.build(app)?;
+
+            if !gizli_basla {
+                goster(&handle);
+            }
+            yeniden_tara_baslat(&handle);
+
+            // Değişen indeksi 10 dakikada bir diske yaz.
+            let h2 = handle.clone();
+            std::thread::spawn(move || loop {
+                std::thread::sleep(Duration::from_secs(600));
+                let u = h2.state::<Uyg>();
+                if !u.durum.taraniyor.load(Ordering::Relaxed) {
+                    if let Ok(i) = u.indeks.read() {
+                        let _ = i.kaydet(&u.indeks_yolu());
+                    }
+                }
+            });
+            Ok(())
+        })
+        .on_window_event(|w, ev| {
+            if let WindowEvent::CloseRequested { api, .. } = ev {
+                let tepsi = w.app_handle().state::<Uyg>().ayar.lock().map(|a| a.kapatinca_tepsi).unwrap_or(true);
+                if tepsi {
+                    api.prevent_close();
+                    let _ = w.hide();
+                }
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            get_ayar,
+            set_ayar,
+            kisayol_ata,
+            kisayol_hata,
+            suruculer_listesi,
+            ara,
+            durum,
+            yeniden_tara,
+            uyg_bilgi
+        ])
+        .build(tauri::generate_context!())
+        .expect("tAra başlatılamadı")
+        .run(|app, ev| {
+            if let tauri::RunEvent::Exit = ev {
+                let u = app.state::<Uyg>();
+                if !u.durum.taraniyor.load(Ordering::Relaxed) {
+                    if let Ok(i) = u.indeks.read() {
+                        let _ = i.kaydet(&u.indeks_yolu());
+                    }
+                }
+            }
+        });
+}

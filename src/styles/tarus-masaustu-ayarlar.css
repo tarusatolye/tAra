@@ -1,0 +1,386 @@
+/* Masaüstü Ayarlar kiti — tek stil dosyası. Kaynak: tarus-kabuk/masaustu/ayarlar/; uygulamalara BİREBİR kopyalanır.
+   Yükleme sırası: tarus-taban → tarus → tarus-bilesen → tarus-tema-yamasi → tarus-atomik → bu dosya → app.css.
+   Değer kuralı: sabit px/hex yok. Ölçü ve renkler kabuk token'larından gelir: --sp-*, --r-*, --accent, --text,
+   --muted, --card, --bdr-* (+ --fs-*, --ovl-*, --danger, --input-bg, --t-fast, --yuzey-*). Kit ölçüleri aşağıdaki
+   `--ayar-*` değişkenlerinde, yine token aritmetiğiyle tanımlanır; uygulama bunları ezmez. */
+
+/* ---- Vurgu rengi: uygulama token'ından (karar 2026-12-05) ----
+   Uygulama `app.css`'te yalnız `:root { --uygulama-renk: <marka.json renk>; }` tanımlar. Kabuk ve Ayarlar kapsamında
+   `--accent` bu renge bağlanır; ana pencere ve Ayarlar aynı vurguyu görür. Token yoksa temanın `--accent`'i kalır.
+   (`--kabuk-vurgu` :root'ta çözülür; `--accent`'i kendine bağlamak döngü olurdu, bu yüzden ara değişken.) */
+:root { --kabuk-vurgu: var(--uygulama-renk, var(--accent)); --kabuk-vurgu-acik: color-mix(in srgb, var(--kabuk-vurgu) 45%, white); --kabuk-vurgu-yazi: var(--kabuk-vurgu-acik); }
+/* Açık temalarda vurgu yazısı koyulaştırılır (WCAG AA 4.5:1); koyu temalarda açık ton kalır. */
+html.theme-modern, html.theme-sage, html.theme-sand { --kabuk-vurgu-yazi: color-mix(in srgb, var(--kabuk-vurgu) 65%, black); }
+:root { --tarus-onay-isaret: white; }  /* onay işareti / birincil düğme yazısı: tek tanım yeri */
+.tarus-kabuk, .tarus-ayar-sayfa, .tarus-ayar-alan { --accent: var(--kabuk-vurgu); --accent-lt: var(--kabuk-vurgu-yazi); --action-primary: var(--kabuk-vurgu); }
+/* Açık temalarda (modern, sand, sage) «açık vurgu» beyaz zeminde okunmaz (amber ≈ 1,7:1); koyulaştırılır (WCAG AA, metin ≥ 4,5:1). */
+:is(.theme-modern, .theme-sand, .theme-sage) { --kabuk-vurgu-acik: color-mix(in srgb, var(--kabuk-vurgu) 55%, black); }
+
+/* Ölçü değişkenleri: Ayarlar sayfası, Hakkında sayfası (.tarus-ayar-alan) ve ana pencere kabuğu aynı ölçüyü kullanır. */
+.tarus-ayar-sayfa, .tarus-ayar-alan, .tarus-kabuk {
+  --ayar-cizgi: calc(var(--sp-1) / 4);               /* 1 */
+  --ayar-kolon-azami: calc(var(--sp-8) * 20);        /* 640 */
+  --ayar-denetim-h: var(--sp-8);                     /* 32: düğme, seçim, simge düğmesi, sekme, menü öğesi */
+  --ayar-denetim-genislik: calc(var(--sp-8) * 6);    /* 192: seçim denetimi */
+  --ayar-ikon: var(--sp-4);                          /* 16: tek ikon boyutu */
+  --ayar-anahtar-en: calc(var(--sp-8) + var(--sp-1)); /* 36 */
+  --ayar-anahtar-boy: var(--sp-5);                   /* 20 */
+  --ayar-topuz: var(--sp-4);                         /* 16 */
+  --ayar-topuz-pay: calc(var(--sp-1) / 2);           /* 2 */
+  --ayar-satir-h: calc(var(--sp-8) + var(--sp-4));   /* 48: en düşük satır yüksekliği */
+  --ayar-kimlik-simge: calc(var(--sp-8) * 2);        /* 64 */
+}
+.tarus-ayar-sayfa { display: flex; flex-direction: column; gap: var(--sp-4); min-height: 100%; color: var(--text); font-size: var(--fs-md); }
+.tarus-ayar-alan { color: var(--text); font-size: var(--fs-md); }
+.tarus-ayar-sayfa *, .tarus-ayar-sayfa *::before, .tarus-ayar-sayfa *::after,
+.tarus-ayar-alan *, .tarus-ayar-alan *::before, .tarus-ayar-alan *::after { box-sizing: border-box; }
+.tarus-ayar-sayfa svg, .tarus-ayar-alan svg { width: var(--ayar-ikon); height: var(--ayar-ikon); flex-shrink: 0; }
+.tarus-ayar-sayfa button, .tarus-ayar-alan button { font-family: inherit; }
+
+/* ---- Sekme şeridi (Ayarlar sayfasının üstü) ---- */
+.tarus-ayar-sekmeler {
+  display: flex; flex-wrap: wrap; gap: var(--sp-1); padding-bottom: var(--sp-3);
+  border-bottom: var(--ayar-cizgi) solid var(--bdr-1);
+}
+.tarus-ayar-sekme {
+  display: flex; align-items: center; gap: var(--sp-2); height: var(--ayar-denetim-h); padding: 0 var(--sp-3);
+  border: var(--ayar-cizgi) solid transparent; border-radius: var(--r-sm); background: transparent; color: var(--muted);
+  font-size: var(--fs-md); font-weight: 500; text-align: left; cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.tarus-ayar-sekme:hover { background: var(--ovl-3); color: var(--text); }
+.tarus-ayar-sekme.is-aktif { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--bdr-2); color: var(--text); }
+.tarus-ayar-sekme:focus-visible { outline: calc(var(--sp-1) / 2) solid var(--accent); outline-offset: calc(var(--sp-1) / -2); }
+
+/* ---- Yan menü (YanMenu): özel öğeler, ayırıcı, Ayarlar, Hakkında ---- */
+.tarus-yan-menu { display: flex; flex-direction: column; height: 100%; gap: var(--sp-3); }
+.tarus-yan-menu-ust, .tarus-yan-menu-alt { display: flex; flex-direction: column; gap: var(--sp-1); }
+.tarus-yan-menu-ust { flex: 1; min-height: 0; }
+.tarus-yan-menu-alt { padding-top: var(--sp-3); border-top: var(--ayar-cizgi) solid var(--bdr-1); }
+.tarus-yan-oge {
+  display: flex; align-items: center; gap: var(--sp-2); height: var(--ayar-denetim-h); padding: 0 var(--sp-3);
+  border: var(--ayar-cizgi) solid transparent; border-radius: var(--r-sm); background: transparent; color: var(--muted);
+  font-family: inherit; font-size: var(--fs-md); font-weight: 500; text-align: left; cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.tarus-yan-oge:hover { background: var(--ovl-3); color: var(--text); }
+.tarus-yan-oge.is-aktif { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--bdr-2); color: var(--text); }
+.tarus-yan-oge:focus-visible { outline: calc(var(--sp-1) / 2) solid var(--accent); outline-offset: calc(var(--sp-1) / -2); }
+.tarus-yan-oge-ad { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tarus-yan-oge-sayac { font-size: var(--fs-xs); color: var(--muted); }
+
+/* ---- İçerik ---- */
+.tarus-ayar-icerik { user-select: text; }
+.tarus-ayar-icerik-kolon { display: flex; flex-direction: column; gap: var(--sp-4); max-width: var(--ayar-kolon-azami); margin: 0 auto; }
+.tarus-ayar-baslik { margin: 0; font-size: var(--fs-xl); font-weight: 600; color: var(--text); }
+
+/* ---- Bölüm (kart) ---- */
+.tarus-ayar-bolum {
+  display: flex; flex-direction: column; background: var(--yuzey-kart); border: var(--ayar-cizgi) solid var(--bdr-2);
+  border-radius: var(--r-md); overflow: hidden;
+}
+.tarus-ayar-bolum-bas { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); }
+.tarus-ayar-bolum-baslik { margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--text); }
+.tarus-ayar-bolum-govde { display: flex; flex-direction: column; padding: var(--sp-3) var(--sp-4); }
+.tarus-ayar-bolum-bas + .tarus-ayar-bolum-govde { padding-top: 0; }
+
+/* ---- Satır: etiket solda (altında açıklama), denetim sağda ---- */
+.tarus-ayar-satir {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); min-height: var(--ayar-satir-h);
+  padding: var(--sp-2) 0;
+}
+.tarus-ayar-satir + .tarus-ayar-satir, .tarus-ayar-aciklama-metni + .tarus-ayar-satir { border-top: var(--ayar-cizgi) solid var(--bdr-1); }
+.tarus-ayar-satir-metin { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; flex-shrink: 1; max-width: 60%; }
+.tarus-ayar-satir-etiket { font-size: var(--fs-md); color: var(--text); }
+/* Uzun salt okunur değer (ör. dosya yolu) etiketi ezmez: değer daralır ve satır kırar. */
+.tarus-ayar-satir-denetim:has(> .tarus-ayar-satir-deger) { flex-shrink: 1; }
+.tarus-ayar-satir-aciklama { font-size: var(--fs-sm); color: var(--muted); }
+.tarus-ayar-satir-denetim { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); flex-shrink: 0; min-width: 0; }
+.tarus-ayar-satir-deger { font-size: var(--fs-sm); color: var(--muted); text-align: right; overflow-wrap: anywhere; }
+.tarus-ayar-mono { font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace; }
+.tarus-ayar-baglanti { color: var(--accent-lt, var(--accent)); text-decoration: none; cursor: pointer; }
+.tarus-ayar-baglanti:hover { text-decoration: underline; }
+
+/* ---- Düğme: tek boyut ---- */
+.tarus-ayar-dugme {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); height: var(--ayar-denetim-h);
+  padding: 0 var(--sp-4); border: var(--ayar-cizgi) solid var(--bdr-2); border-radius: var(--r-sm);
+  font-size: var(--fs-sm); font-weight: 500; line-height: 1; letter-spacing: 0; white-space: nowrap; cursor: pointer;
+  background: var(--ovl-3); color: var(--text);
+  transition: background var(--t-fast), border-color var(--t-fast), opacity var(--t-fast);
+}
+.tarus-ayar-dugme:hover:not(:disabled) { background: var(--ovl-4); }
+.tarus-ayar-dugme.is-birincil { background: var(--accent); border-color: var(--accent); color: var(--tarus-onay-isaret); }
+.tarus-ayar-dugme.is-birincil:hover:not(:disabled) { background: var(--accent); opacity: 0.9; }
+.tarus-ayar-dugme.is-tehlike {
+  background: color-mix(in srgb, var(--danger) 12%, transparent); border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  color: var(--danger-text, var(--danger));
+}
+.tarus-ayar-dugme.is-tehlike:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 18%, transparent); }
+.tarus-ayar-dugme.is-simge { width: var(--ayar-denetim-h); padding: 0; }
+.tarus-ayar-dugme:disabled { cursor: not-allowed; opacity: 0.5; }
+.tarus-ayar-dugme:focus-visible { outline: calc(var(--sp-1) / 2) solid var(--accent); outline-offset: calc(var(--sp-1) / 2); }
+
+/* ---- Anahtar (switch): tek boyut ---- */
+.tarus-ayar-anahtar {
+  position: relative; flex-shrink: 0; width: var(--ayar-anahtar-en); height: var(--ayar-anahtar-boy); padding: 0;
+  border: 0; border-radius: var(--r-pill); background: var(--ovl-4); cursor: pointer;
+  transition: background var(--t-fast);
+}
+.tarus-ayar-anahtar.is-acik { background: var(--accent); }
+.tarus-ayar-anahtar-topuz {
+  position: absolute; top: var(--ayar-topuz-pay); left: var(--ayar-topuz-pay); width: var(--ayar-topuz); height: var(--ayar-topuz);
+  border-radius: var(--r-pill); background: var(--tarus-onay-isaret); transition: transform var(--t-fast);
+}
+.tarus-ayar-anahtar.is-acik .tarus-ayar-anahtar-topuz { transform: translateX(var(--ayar-topuz)); }
+.tarus-ayar-anahtar:disabled { cursor: not-allowed; opacity: 0.5; }
+.tarus-ayar-anahtar:focus-visible { outline: calc(var(--sp-1) / 2) solid var(--accent); outline-offset: calc(var(--sp-1) / 2); }
+
+/* ---- Seçim (Combobox sarmalı) ---- */
+.tarus-ayar-secim { width: var(--ayar-denetim-genislik); }
+
+/* ---- Tema ---- */
+.tarus-ayar-tema-izgara { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); padding: var(--sp-1) 0; }
+.tarus-ayar-tema {
+  display: flex; align-items: center; gap: var(--sp-2); height: var(--ayar-denetim-h); padding: 0 var(--sp-3);
+  border: var(--ayar-cizgi) solid var(--bdr-1); border-radius: var(--r-md); background: var(--input-bg); color: var(--text);
+  font-size: var(--fs-sm); cursor: pointer;
+}
+.tarus-ayar-tema > svg { flex-shrink: 0; color: var(--muted); }
+.tarus-ayar-tema.is-aktif { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.tarus-ayar-tema.is-aktif > svg { color: var(--accent); }
+.tarus-ayar-tema-karo {
+  display: inline-flex; width: var(--sp-5); height: var(--sp-4); flex-shrink: 0; overflow: hidden;
+  border-radius: var(--r-xs); border: var(--ayar-cizgi) solid var(--bdr-2); background: var(--bg);
+}
+.tarus-ayar-tema-kart { width: 50%; height: 100%; background: var(--card); }
+.tarus-ayar-tema-sag {
+  width: 50%; height: 100%; display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: calc(var(--sp-1) / 2);
+}
+.tarus-ayar-tema-sag > i { display: block; width: var(--sp-2); height: calc(var(--sp-1) / 2); border-radius: var(--r-pill); background: var(--accent); }
+.tarus-ayar-tema-karo.is-sistem .tarus-ayar-tema-kart { background: var(--text); }
+.tarus-ayar-tema-karo.is-sistem .tarus-ayar-tema-sag > i { background: var(--muted); }
+
+/* ---- Hakkında ---- */
+.tarus-ayar-kimlik { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-2) 0 var(--sp-3); }
+.tarus-ayar-kimlik-simge { width: var(--ayar-kimlik-simge); height: var(--ayar-kimlik-simge); flex-shrink: 0; }
+.tarus-ayar-kimlik-simge > img, .tarus-ayar-kimlik-simge > svg { width: 100%; height: 100%; border-radius: var(--r-marka); }
+.tarus-ayar-kimlik-ad { font-size: var(--fs-2xl); font-weight: 600; color: var(--text); }
+.tarus-ayar-aciklama-metni { padding: var(--sp-1) 0 var(--sp-3); font-size: var(--fs-md); color: var(--muted); line-height: 1.5; }
+
+/* ---- Güncelleme ---- */
+.tarus-ayar-durum { font-size: var(--fs-sm); color: var(--muted); }
+.tarus-ayar-durum.is-hata { color: var(--danger-text, var(--danger)); }
+.tarus-ayar-ilerleme { height: var(--sp-1); border-radius: var(--r-pill); background: var(--ovl-4); overflow: hidden; }
+.tarus-ayar-ilerleme > span { display: block; height: 100%; background: var(--accent); transition: width var(--t-fast); }
+
+
+/* ================= Uygulama kabuğu (UygulamaKabugu) ================= */
+.tarus-kabuk {
+  --kabuk-cizgi: calc(var(--sp-1) / 4);                /* 1 */
+  --kabuk-baslik-h: calc(var(--sp-8) + var(--sp-2));   /* 40 */
+  --kabuk-arac-h: calc(var(--sp-8) + var(--sp-2));     /* 40 */
+  --kabuk-durum-h: calc(var(--sp-6));                  /* 24 */
+  --kabuk-yan-genislik: calc(var(--sp-8) * 6);         /* 192 */
+  --kabuk-simge: calc(var(--sp-6));                    /* 24 */
+  --kabuk-ikon: var(--sp-4);                           /* 16: tek ikon boyutu */
+
+  display: flex; flex-direction: column; min-height: 0; background: var(--bg); color: var(--text);
+  font-size: var(--fs-md); box-sizing: border-box;
+}
+.tarus-kabuk *, .tarus-kabuk *::before, .tarus-kabuk *::after { box-sizing: border-box; }
+.tarus-kabuk svg { width: var(--kabuk-ikon); height: var(--kabuk-ikon); flex-shrink: 0; }
+.tarus-kabuk button { font-family: inherit; }
+.tarus-kabuk.is-tam { height: 100vh; }
+
+.tarus-kabuk-baslik {
+  display: flex; align-items: center; gap: var(--sp-2); min-height: var(--kabuk-baslik-h); padding: 0 var(--sp-3);
+  border-bottom: var(--kabuk-cizgi) solid var(--bdr-1); background: var(--card); flex-shrink: 0;
+}
+.tarus-kabuk-marka-simge { width: var(--kabuk-simge); height: var(--kabuk-simge); flex-shrink: 0; }
+.tarus-kabuk-marka-simge > img, .tarus-kabuk-marka-simge > svg { width: 100%; height: 100%; border-radius: var(--r-marka); }
+.tarus-kabuk-marka-ad { min-width: 0; font-size: var(--fs-md); font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tarus-kabuk-baslik-sag { margin-left: auto; display: flex; align-items: center; gap: var(--sp-1); flex-shrink: 0; }
+
+.tarus-kabuk-arac {
+  display: flex; align-items: center; gap: var(--sp-2); min-height: var(--kabuk-arac-h); padding: var(--sp-1) var(--sp-3);
+  border-bottom: var(--kabuk-cizgi) solid var(--bdr-1); background: var(--bg); flex-shrink: 0;
+}
+
+.tarus-kabuk-govde { display: flex; flex: 1; min-height: 0; }
+.tarus-kabuk-yan {
+  width: var(--kabuk-yan-genislik); flex-shrink: 0; overflow-y: auto; padding: var(--sp-3);
+  background: var(--card); border-right: var(--kabuk-cizgi) solid var(--bdr-1);
+}
+.tarus-kabuk-icerik { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; padding: var(--sp-3); }
+
+.tarus-kabuk-durum {
+  display: flex; align-items: center; gap: var(--sp-3); min-height: var(--kabuk-durum-h); padding: 0 var(--sp-3);
+  border-top: var(--kabuk-cizgi) solid var(--bdr-1); background: var(--card); color: var(--muted);
+  font-size: var(--fs-xs); flex-shrink: 0;
+}
+
+/* Kompakt kip (popup): aynı bileşenler, sıkı ölçü; yükseklik içeriğe göre, genişliği uygulama verir. */
+.tarus-kabuk.is-kompakt {
+  --kabuk-baslik-h: calc(var(--sp-8));                 /* 32 */
+  --kabuk-arac-h: calc(var(--sp-8));
+  --kabuk-simge: calc(var(--sp-5));                    /* 20 */
+  --kabuk-durum-h: calc(var(--sp-5) + var(--sp-1));    /* 24 */
+  background: var(--yuzey-panel); border: var(--kabuk-cizgi) solid var(--bdr-2); border-radius: var(--r-lg); overflow: hidden;
+}
+.tarus-kabuk.is-kompakt .tarus-kabuk-baslik { padding: 0 var(--sp-2); background: transparent; }
+.tarus-kabuk.is-kompakt .tarus-kabuk-marka-ad { font-size: var(--fs-sm); }
+.tarus-kabuk.is-kompakt .tarus-kabuk-icerik { overflow: visible; padding: var(--sp-2); display: flex; flex-direction: column; gap: var(--sp-2); }
+.tarus-kabuk.is-kompakt .tarus-kabuk-govde { flex: none; }
+.tarus-kabuk-surum { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.tarus-kabuk-baglanti { flex-shrink: 0; color: var(--kabuk-vurgu-yazi); text-decoration: none; cursor: pointer; }
+.tarus-kabuk-baglanti:hover { text-decoration: underline; }
+.tarus-kabuk-durum-ozel { margin-left: auto; min-width: 0; display: flex; align-items: center; gap: var(--sp-3); }
+.tarus-kabuk.is-kompakt .tarus-kabuk-durum { padding: 0 var(--sp-3); background: transparent; }
+
+/* Kabuk araç düğmesi (SimgeDugmesi ile aynı kare; başlık/araç yuvasında) */
+.tarus-kabuk .tarus-ayar-dugme.is-simge { background: transparent; border-color: transparent; color: var(--muted); }
+.tarus-kabuk .tarus-ayar-dugme.is-simge:hover:not(:disabled) { background: var(--ovl-3); color: var(--text); }
+
+/* ================= Boş durum (BosDurum) ================= */
+.tarus-bos-durum {
+  --bos-simge: calc(var(--sp-8) * 2);     /* 64: ikon karosu */
+  --bos-ikon: calc(var(--sp-8));          /* 32: karo içindeki ikon */
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2);
+  padding: var(--sp-8) var(--sp-6); text-align: center;
+}
+.tarus-bos-durum-simge {
+  width: var(--bos-simge); height: var(--bos-simge); display: grid; place-items: center; border-radius: var(--r-xl);
+  background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent-lt);
+}
+.tarus-bos-durum-simge svg { width: var(--bos-ikon); height: var(--bos-ikon); stroke-width: 1.75; }
+.tarus-bos-durum-baslik { margin: 0; font-size: var(--fs-lg); font-weight: 600; color: var(--text); }
+.tarus-bos-durum-aciklama { margin: 0; max-width: calc(var(--sp-8) * 10); font-size: var(--fs-sm); line-height: 1.5; color: var(--muted); }
+.tarus-bos-durum-eylem { margin-top: var(--sp-2); display: flex; justify-content: center; }
+.tarus-bos-durum.is-kompakt { --bos-simge: calc(var(--sp-8) + var(--sp-2)); --bos-ikon: var(--sp-5); padding: var(--sp-4) var(--sp-3); gap: var(--sp-1); }
+
+/* ================= Sistem stili (yalnız tepsi popup'ı: UygulamaKabugu kip="kompakt") =================
+   Karar 2026-12-06: popup işletim sistemi görünümündedir; ana pencere ve Ayarlar kit temalarında kalır.
+   Tema sınıfları (html.theme-*) burada yok sayılır: değişkenler kabuk kökünde yeniden tanımlanır, alt öğeler bunu miras alır.
+   Saydamlık/bulanıklık pencere efektinden gelir (Tauri windowEffects), CSS zemini şeffaf bırakır. Açık/koyu: sistem. */
+.tarus-kabuk.is-sistem {
+  color-scheme: light dark;
+  accent-color: AccentColor;
+  --bg: transparent;
+  --card: transparent;
+  --text: CanvasText;
+  --muted: color-mix(in srgb, CanvasText 55%, transparent);
+  --muted2: color-mix(in srgb, CanvasText 70%, transparent);
+  --bdr-1: color-mix(in srgb, CanvasText 8%, transparent);
+  --bdr-2: color-mix(in srgb, CanvasText 12%, transparent);
+  --bdr-3: color-mix(in srgb, CanvasText 20%, transparent);
+  --ovl-3: color-mix(in srgb, CanvasText 6%, transparent);
+  --ovl-4: color-mix(in srgb, CanvasText 10%, transparent);
+  --input-bg: color-mix(in srgb, CanvasText 6%, transparent);
+  --yuzey-kart: color-mix(in srgb, CanvasText 6%, transparent);
+  --yuzey-panel: transparent;
+  /* Vurgu: sistem vurgusu. Uygulama rengi yalnız ikincil (pil/çubuk dolgusu): var(--vurgu-ikincil). */
+  --vurgu-ikincil: var(--uygulama-renk, AccentColor);
+  --kabuk-vurgu: AccentColor; --kabuk-vurgu-yazi: AccentColor; --kabuk-vurgu-acik: AccentColor;
+  --accent: AccentColor; --accent-lt: AccentColor; --action-primary: AccentColor;
+  --tarus-onay-isaret: AccentColorText;
+  --kabuk-cizgi: calc(var(--sp-1) / 8);                /* 0,5: ince sistem çizgisi */
+  --ayar-cizgi: calc(var(--sp-1) / 8);
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  font-size: var(--fs-md);                             /* 13: menü popover ölçeği */
+  border-color: var(--bdr-2); border-radius: var(--r-lg);
+}
+.tarus-kabuk.is-sistem .tarus-kabuk-baslik,
+.tarus-kabuk.is-sistem .tarus-kabuk-durum,
+.tarus-kabuk.is-sistem .tarus-kabuk-arac { background: transparent; }
+
+/* Windows: Segoe UI, 8 köşe, Mica/Acrylic üstünde yarı saydam kartlar */
+html.platform-win .tarus-kabuk.is-sistem {
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  border-radius: var(--r-sm);
+  --yuzey-kart: color-mix(in srgb, CanvasText 5%, transparent);
+  --kabuk-cizgi: calc(var(--sp-1) / 4);
+  --ayar-cizgi: calc(var(--sp-1) / 4);
+}
+html.platform-win .tarus-kabuk.is-sistem :is(.tarus-ayar-dugme, .tarus-yan-oge) { border-radius: var(--r-xs); }
+/* macOS: köşe 10 (--r-md) */
+html.platform-mac .tarus-kabuk.is-sistem { border-radius: var(--r-md); }
+
+/* ================= SecimIzgarasi: seçenek grupları için tek desen =================
+   Eşit genişlik/yükseklik, köşe --r-sm, etiket --fs-sm/500, uzun etiket iki satıra sığar (kırpılmaz).
+   Aktif: vurgu dolgusu (tonlu) + vurgu çerçevesi + --text (her temada AA); is-sistem'de --accent = AccentColor. */
+.tarus-secim-izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+.tarus-secim-izgara.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tarus-secim-hucre {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: var(--ayar-denetim-h, var(--sp-8)); padding: var(--sp-1) var(--sp-2);
+  border: var(--ayar-cizgi, var(--sp-1)) solid var(--bdr-2); border-radius: var(--r-sm);
+  background: var(--ovl-3); color: var(--text); cursor: pointer;
+  font-family: inherit; font-size: var(--fs-sm); font-weight: 500; line-height: 1.25; overflow-wrap: anywhere;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+.tarus-secim-hucre:hover:not(:disabled) { background: var(--ovl-4); }
+.tarus-secim-hucre.is-aktif,
+.tarus-secim-hucre.is-aktif:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 22%, var(--card)); border-color: var(--accent); font-weight: 600;
+}
+.tarus-secim-hucre:disabled { cursor: not-allowed; opacity: 0.5; }
+.tarus-secim-hucre:focus-visible { outline: calc(var(--sp-1) / 2) solid var(--accent); outline-offset: calc(var(--sp-1) / 2); }
+
+/* ================= Kaydirici / Kart / IlerlemeCubugu ================= */
+/* Veri renkleri (C1 istisnası: yalnız kitte tanımlanır). Renk sıcaklığı izi: sıcak → nötr → soğuk. */
+:root {
+  --kaydirici-iz-sicaklik: linear-gradient(90deg, #ea580c 0%, #fbbf24 30%, #f8fafc 50%, #93c5fd 75%, #3b82f6 100%);
+  --durum-dusuk: var(--danger);
+  --durum-uyari: var(--warning);
+  --durum-iyi: var(--success);
+  /* Ekran yakalama kaplaması ve anotasyon paleti (yalnız kitte tanımlanır) */
+  --veri-kaplama-zemin: #000;
+  --veri-kaplama-karartma: color-mix(in srgb, #000 58%, transparent);
+  --veri-kaplama-hud: color-mix(in srgb, #000 70%, transparent);
+  --veri-kaplama-metin: color-mix(in srgb, #000 25%, transparent);
+  --veri-kaplama-acik: #fff;
+  --veri-kaplama-koyu: #000;
+  --veri-kaplama-pencere: color-mix(in srgb, #fff 10%, transparent);
+  --veri-kaplama-metin-2: 20px;
+  --veri-kaplama-metin-4: 26px;
+  --veri-kaplama-metin-8: 38px;
+  --veri-palet-0: #ef4444;
+  --veri-palet-1: #f97316;
+  --veri-palet-2: #facc15;
+  --veri-palet-3: #ec4899;
+  --veri-palet-4: #22c55e;
+  --veri-palet-5: #14b8a6;
+  --veri-palet-6: #06b6d4;
+  --veri-palet-7: #3b82f6;
+  --veri-palet-8: #6366f1;
+  --veri-palet-9: #a855f7;
+  --veri-palet-10: #991b1b;
+  --veri-palet-11: #166534;
+  --veri-palet-12: #ffffff;
+  --veri-palet-13: #d1d5db;
+  --veri-palet-14: #6b7280;
+  --veri-palet-15: #000000;
+}
+.tarus-kaydirici.is-iz-sicaklik::-webkit-slider-runnable-track { background: var(--kaydirici-iz-sicaklik); }
+.tarus-kaydirici.is-iz-sicaklik::-moz-range-track { background: var(--kaydirici-iz-sicaklik); }
+.tarus-kaydirici.is-iz-sicaklik::-moz-range-progress { background: transparent; }
+
+.tarus-ayar-kart {
+  display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3);
+  background: var(--yuzey-kart); border: var(--ayar-cizgi, var(--sp-1)) solid var(--bdr-2); border-radius: var(--r-md);
+}
+.tarus-ayar-kart-bas { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-width: 0; }
+.tarus-ayar-kart-baslik { min-width: 0; font-size: var(--fs-md); font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tarus-ayar-kart-sag { display: flex; align-items: center; gap: var(--sp-2); flex-shrink: 0; }
+
+.tarus-ayar-ilerleme-cubugu {
+  --ilerleme-renk: var(--uygulama-renk, var(--accent));
+  height: var(--sp-2); border-radius: var(--r-sm); background: var(--ovl-4); overflow: hidden;
+}
+.tarus-ayar-ilerleme-cubugu.is-dusuk { --ilerleme-renk: var(--durum-dusuk); }
+.tarus-ayar-ilerleme-cubugu.is-uyari { --ilerleme-renk: var(--durum-uyari); }
+.tarus-ayar-ilerleme-cubugu.is-iyi { --ilerleme-renk: var(--durum-iyi); }
+.tarus-ayar-ilerleme-cubugu > span { display: block; width: var(--ilerleme); height: 100%; background: var(--ilerleme-renk); transition: width var(--t-fast); }

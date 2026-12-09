@@ -1,0 +1,37 @@
+[package]
+name = "tara"
+version = "0.1.0"
+description = "tAra — macOS ve Windows için dosya ve klasör adlarını indeksleyip anında arayan araç"
+authors = ["tarusatolye <yazilim@tarus.tr>"]
+license = "MIT"
+edition = "2021"
+
+[workspace]
+members = ["cekirdek"]
+
+[lib]
+name = "tara_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tara-cekirdek = { path = "cekirdek" }
+tauri = { version = "2", features = ["tray-icon", "image-png", "macos-private-api"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri-plugin-single-instance = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-opener = "2"
+
+[profile.release]
+lto = true
+opt-level = 3
+strip = true
+codegen-units = 1
+panic = "abort"

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="tr" class="platform-win theme-karanlik">
+<head>
+<meta charset="utf-8">
+<title>tAra: arayüz taslağı</title>
+<link rel="stylesheet" href="stil/tarus-taban.css">
+<link rel="stylesheet" href="stil/tarus.css">
+<link rel="stylesheet" href="stil/tarus-bilesen.css">
+<link rel="stylesheet" href="stil/tarus-tema-yamasi.css">
+<link rel="stylesheet" href="stil/tarus-atomik.css">
+<link rel="stylesheet" href="stil/tarus-masaustu-ayarlar.css">
+<style>
+  html, body { height: 100%; margin: 0; }
+  .ara-sayfa { display: none; height: 100%; }
+  .ara-sayfa.is-acik { display: block; }
+  #s-ara.is-acik { display: flex; flex-direction: column; padding: 16px 20px 0; gap: 12px; box-sizing: border-box; }
+  .ara-kutu { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; background: var(--yuzey-kart); border: 1px solid var(--bdr-2); border-radius: var(--r-md); }
+  .ara-kutu:focus-within { border-color: var(--accent); }
+  .ara-kutu svg { color: var(--muted); flex-shrink: 0; }
+  .ara-kutu input { flex: 1; background: none; border: 0; outline: 0; color: var(--text); font-size: 15px; font-family: inherit; }
+  .ara-kutu .ara-sayi { color: var(--muted); font-size: var(--fs-sm); white-space: nowrap; }
+  .ara-suzgec { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ara-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; font: inherit; font-size: var(--fs-sm); color: var(--muted2); background: transparent; border: 1px solid var(--bdr-2); border-radius: 8px; cursor: pointer; }
+  .ara-chip.is-acik { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .ara-chip.mono { font-family: ui-monospace, Consolas, monospace; }
+  .ara-ayrac { width: 1px; height: 18px; background: var(--bdr-2); margin: 0 4px; }
+  .ara-liste { flex: 1; min-height: 0; overflow: hidden; border: 1px solid var(--bdr-2); border-radius: var(--r-md); background: var(--yuzey-kart); display: flex; flex-direction: column; }
+  .ara-satir { display: grid; grid-template-columns: minmax(180px, 1.1fr) minmax(220px, 2fr) 84px 130px; gap: 12px; align-items: center; height: 34px; padding: 0 14px; font-size: var(--fs-sm); color: var(--text); white-space: nowrap; }
+  .ara-satir > span { overflow: hidden; text-overflow: ellipsis; }
+  .ara-bas { height: 32px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--bdr-2); }
+  .ara-satir:not(.ara-bas):hover { background: var(--card-2); }
+  .ara-satir.is-secili { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+  .ara-ad { display: flex; align-items: center; gap: 8px; }
+  .ara-ad svg { flex-shrink: 0; color: var(--muted2); }
+  .ara-ad mark { background: none; color: var(--accent-lt); font-weight: 700; }
+  .ara-yol { color: var(--muted); }
+  .ara-sag { text-align: right; color: var(--muted2); }
+  .ara-tarih { color: var(--muted2); }
+  .ara-ipucu { display: flex; gap: 16px; padding: 8px 14px; border-top: 1px solid var(--bdr-2); color: var(--muted); font-size: var(--fs-sm); margin-top: auto; }
+  kbd { font-family: ui-monospace, Consolas, monospace; font-size: 11px; padding: 1px 6px; border: 1px solid var(--bdr-2); border-radius: 5px; color: var(--muted2); }
+  .ara-surucu { display: flex; align-items: center; gap: 12px; }
+  .ara-rozet { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--bdr-2); color: var(--muted2); }
+  .ara-rozet.is-hizli { color: var(--accent-lt); border-color: var(--accent); }
+  .ara-etiket-liste { display: flex; flex-wrap: wrap; gap: 6px; max-width: 420px; justify-content: flex-end; }
+  .ara-mono { font-family: ui-monospace, Consolas, monospace; }
+  .ara-logo { width: 44px; height: 44px; border-radius: 11px; background: var(--accent); display: grid; place-items: center; color: #fff; }
+  .ara-kimlik { display: flex; align-items: center; gap: 14px; }
+</style>
+</head>
+<body>
+<div class="tarus-kabuk is-tam">
+  <div class="tarus-kabuk-govde">
+    <aside class="tarus-kabuk-yan">
+      <nav class="tarus-yan-menu" aria-label="Ana Menü">
+        <div class="tarus-yan-menu-ust">
+          <button type="button" data-s="ara" class="tarus-yan-oge is-aktif"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="tarus-yan-oge-ad">Ara</span></button>
+        </div>
+        <div class="tarus-yan-menu-alt">
+          <button type="button" data-s="ayar" class="tarus-yan-oge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="tarus-yan-oge-ad">Ayarlar</span></button>
+          <button type="button" data-s="hak" class="tarus-yan-oge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="tarus-yan-oge-ad">Hakkında</span></button>
+        </div>
+      </nav>
+    </aside>
+    <main class="tarus-kabuk-icerik">
+
+      <!-- ARA -->
+      <section id="s-ara" class="ara-sayfa is-acik">
+        <div class="ara-kutu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input value="rapor *.pdf" aria-label="Ara" spellcheck="false">
+          <span class="ara-sayi">128 sonuç · 0,9 ms</span>
+        </div>
+        <div class="ara-suzgec">
+          <button class="ara-chip mono" title="Büyük/küçük harf">Aa</button>
+          <button class="ara-chip mono" title="Tam sözcük">“ab”</button>
+          <button class="ara-chip mono is-acik" title="Yolda da ara">Yol</button>
+          <button class="ara-chip mono" title="Düzenli ifade">.*</button>
+          <span class="ara-ayrac"></span>
+          <button class="ara-chip is-acik">Tümü</button>
+          <button class="ara-chip">Klasör</button>
+          <button class="ara-chip">Belge</button>
+          <button class="ara-chip">Resim</button>
+          <button class="ara-chip">Ses</button>
+          <button class="ara-chip">Video</button>
+          <button class="ara-chip">Arşiv</button>
+          <button class="ara-chip">Kod</button>
+          <span class="ara-ayrac"></span>
+          <button class="ara-chip">Boyut: herhangi ▾</button>
+          <button class="ara-chip">Tarih: herhangi ▾</button>
+          <button class="ara-chip">Sürücü: tümü ▾</button>
+        </div>
+        <div class="ara-liste">
+          <div class="ara-satir ara-bas"><span>Ad ▴</span><span>Yol</span><span class="ara-sag">Boyut</span><span>Değişme</span></div>
+          <div class="ara-satir is-secili"><span class="ara-ad"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span><mark>rapor</mark>-2026-kasim.pdf</span></span><span class="ara-yol">D:\Projeler\Kadıköy\Teslim\</span><span class="ara-sag">2,4 MB</span><span class="ara-tarih">28.11.2026 14:07</span></div>
+          <div class="ara-satir"><span class="ara-ad"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span><mark>rapor</mark>-yangin-senaryosu.pdf</span></span><span class="ara-yol">D:\Projeler\Kadıköy\Yangın\</span><span class="ara-sag">860 KB</span><span class="ara-tarih">21.11.2026 09:42</span></div>
+          <div class="ara-satir"><span class="ara-ad"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>Haftalık <mark>rapor</mark>_47.pdf</span></span><span class="ara-yol">C:\Users\Emre\Belgeler\Ofis\</span><span class="ara-sag">312 KB</span><span class="ara-tarih">20.11.2026 17:31</span></div>
+          <div class="ara-satir"><span class="ara-ad"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>Keşif <mark>rapor</mark>ı.pdf</span></span><span class="ara-yol">D:\Projeler\Beşiktaş\Keşif\</span><span class="ara-sag">5,1 MB</span><span class="ara-tarih">03.11.2026 11:15</span></div>
+          <div class="ara-satir"><span class="ara-ad"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>Zemin etüt <mark>rapor</mark>u.pdf</span></span><span class="ara-yol">D:\Projeler\Beşiktaş\Zemin\</span><span class="ara-sag">9,7 MB</span><span class="ara-tarih">29.10.2026 16:50</span></div>
+          <div class="ara-satir"><span class="ara-ad"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span><mark>rapor</mark>_taslak_v3.pdf</span></span><span class="ara-yol">C:\Users\Emre\İndirilenler\</span><span class="ara-sag">1,1 MB</span><span class="ara-tarih">14.10.2026 10:02</span></div>
+          <div class="ara-satir"><span class="ara-ad"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>Yıllık <mark>rapor</mark>-2025.pdf</span></span><span class="ara-yol">D:\Arşiv\Muhasebe\2025\</span><span class="ara-sag">3,3 MB</span><span class="ara-tarih">12.01.2026 13:20</span></div>
+          <div class="ara-satir"><span class="ara-ad"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>Saha <mark>rapor</mark>ı 12.pdf</span></span><span class="ara-yol">D:\Projeler\Üsküdar\Saha\</span><span class="ara-sag">2,0 MB</span><span class="ara-tarih">05.09.2026 08:44</span></div>
+          <div class="ara-ipucu"><span><kbd>↑</kbd> <kbd>↓</kbd> gez</span><span><kbd>Enter</kbd> aç</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> klasörde göster</span><span><kbd>Ctrl</kbd>+<kbd>C</kbd> yolu kopyala</span><span>Sağ tık: menü</span></div>
+        </div>
+      </section>
+
+      <!-- AYARLAR -->
+      <section id="s-ayar" class="ara-sayfa">
+        <div class="tarus-ayar-alan" style="height:100%;overflow:auto">
+          <div class="tarus-ayar-icerik-kolon">
+            <h2 class="tarus-ayar-baslik">Ayarlar</h2>
+
+            <section class="tarus-ayar-bolum">
+              <header class="tarus-ayar-bolum-bas"><h3 class="tarus-ayar-bolum-baslik">İndeksleme</h3></header>
+              <div class="tarus-ayar-bolum-govde">
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">C:  Sistem <span class="ara-rozet is-hizli">Anlık · NTFS günlüğü</span></div><div class="tarus-ayar-satir-aciklama">1.284.903 öğe · 186 MB bellek · değişiklikler anında yansır</div></div><div class="tarus-ayar-satir-denetim"><button class="tarus-ayar-anahtar is-acik" role="switch" aria-checked="true"><span class="tarus-ayar-anahtar-topuz"></span></button></div></div>
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">D:  Veri <span class="ara-rozet is-hizli">Anlık · NTFS günlüğü</span></div><div class="tarus-ayar-satir-aciklama">642.118 öğe · 94 MB bellek</div></div><div class="tarus-ayar-satir-denetim"><button class="tarus-ayar-anahtar is-acik" role="switch" aria-checked="true"><span class="tarus-ayar-anahtar-topuz"></span></button></div></div>
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">T:  Ağ sürücüsü <span class="ara-rozet">Tarama · 15 dk</span></div><div class="tarus-ayar-satir-aciklama">NTFS günlüğü yok; belirli aralıkla yeniden taranır</div></div><div class="tarus-ayar-satir-denetim"><button class="tarus-ayar-anahtar" role="switch" aria-checked="false"><span class="tarus-ayar-anahtar-topuz"></span></button></div></div>
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">Ek klasör</div><div class="tarus-ayar-satir-aciklama">NTFS olmayan sürücüler ve ağ klasörleri için</div></div><div class="tarus-ayar-satir-denetim"><button class="tarus-ayar-dugme" type="button">Klasör ekle…</button></div></div>
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">Hariç tutulanlar</div><div class="tarus-ayar-satir-aciklama">Bu klasörler ve desenler indekse alınmaz</div></div><div class="tarus-ayar-satir-denetim"><div class="ara-etiket-liste"><span class="ara-chip mono">node_modules</span><span class="ara-chip mono">.git</span><span class="ara-chip mono">target</span><span class="ara-chip mono">C:\Windows\WinSxS</span><button class="tarus-ayar-dugme" type="button">Ekle…</button></div></div></div>
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">Gizli ve sistem dosyaları</div><div class="tarus-ayar-satir-aciklama">Dahil edilirse sonuç sayısı artar</div></div><div class="tarus-ayar-satir-denetim"><button class="tarus-ayar-anahtar" role="switch" aria-checked="false"><span class="tarus-ayar-anahtar-topuz"></span></button></div></div>
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">İndeksi yeniden kur</div><div class="tarus-ayar-satir-aciklama">Son güncelleme: şimdi · indeks dosyası 38 MB</div></div><div class="tarus-ayar-satir-denetim"><button class="tarus-ayar-dugme" type="button">Yeniden kur</button></div></div>
+              </div>
+            </section>
+
+            <section class="tarus-ayar-bolum">
+              <header class="tarus-ayar-bolum-bas"><h3 class="tarus-ayar-bolum-baslik">Windows hızlı kip</h3></header>
+              <div class="tarus-ayar-bolum-govde">
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">Yönetici hizmeti</div><div class="tarus-ayar-satir-aciklama">Tek seferlik onayla küçük bir arka plan hizmeti kurar; indeks saniyeler içinde kurulur ve her değişiklik anında görünür. Kurulmazsa uygulama yöneticisiz, biraz daha yavaş çalışır.</div></div><div class="tarus-ayar-satir-denetim"><button class="tarus-ayar-dugme is-birincil" type="button">Kur</button></div></div>
+              </div>
+            </section>
+
+            <section class="tarus-ayar-bolum">
+              <header class="tarus-ayar-bolum-bas"><h3 class="tarus-ayar-bolum-baslik">Başlatma ve kısayol</h3></header>
+              <div class="tarus-ayar-bolum-govde">
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">Windows ile başlat</div><div class="tarus-ayar-satir-aciklama">Oturum açılınca arka planda, tepsi simgesiyle çalışır</div></div><div class="tarus-ayar-satir-denetim"><button class="tarus-ayar-anahtar is-acik" role="switch" aria-checked="true"><span class="tarus-ayar-anahtar-topuz"></span></button></div></div>
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">Genel kısayol</div><div class="tarus-ayar-satir-aciklama">Her yerden arama penceresini açar</div></div><div class="tarus-ayar-satir-denetim"><button class="tarus-ayar-dugme ara-mono" type="button">Alt + F</button></div></div>
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">Pencereyi kapatınca</div><div class="tarus-ayar-satir-aciklama">Tepsiye küçül, indeks güncel kalsın</div></div><div class="tarus-ayar-satir-denetim"><div class="tarus-ayar-secim"><button class="tarus-ayar-dugme" type="button">Tepsiye küçült ▾</button></div></div></div>
+              </div>
+            </section>
+
+            <section class="tarus-ayar-bolum">
+              <header class="tarus-ayar-bolum-bas"><h3 class="tarus-ayar-bolum-baslik">Arama varsayılanları</h3></header>
+              <div class="tarus-ayar-bolum-govde">
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">Büyük/küçük harf duyarlı</div></div><div class="tarus-ayar-satir-denetim"><button class="tarus-ayar-anahtar" role="switch" aria-checked="false"><span class="tarus-ayar-anahtar-topuz"></span></button></div></div>
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">Yolda da ara</div></div><div class="tarus-ayar-satir-denetim"><button class="tarus-ayar-anahtar is-acik" role="switch" aria-checked="true"><span class="tarus-ayar-anahtar-topuz"></span></button></div></div>
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">Türkçe harf eşleme</div><div class="tarus-ayar-satir-aciklama">«i» ile «İ», «ı» ile «I» doğru eşleşir; «ş» yazan «s» ile de bulunsun</div></div><div class="tarus-ayar-satir-denetim"><button class="tarus-ayar-anahtar is-acik" role="switch" aria-checked="true"><span class="tarus-ayar-anahtar-topuz"></span></button></div></div>
+              </div>
+            </section>
+
+            <section class="tarus-ayar-bolum">
+              <header class="tarus-ayar-bolum-bas"><h3 class="tarus-ayar-bolum-baslik">Gizlilik</h3></header>
+              <div class="tarus-ayar-bolum-govde">
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">Her şey bu cihazda</div><div class="tarus-ayar-satir-aciklama">Yalnız dosya ve klasör adları, boyut ve tarih tutulur; dosya içeriği okunmaz. İndeks bu bilgisayardan çıkmaz, ağa veri gitmez.</div></div></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- HAKKINDA -->
+      <section id="s-hak" class="ara-sayfa">
+        <div class="tarus-ayar-alan" style="height:100%;overflow:auto">
+          <div class="tarus-ayar-icerik-kolon">
+            <h2 class="tarus-ayar-baslik">Hakkında</h2>
+            <section class="tarus-ayar-bolum">
+              <div class="tarus-ayar-bolum-govde">
+                <div class="tarus-ayar-satir"><div class="ara-kimlik"><div class="ara-logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">tAra <span class="tarus-ayar-satir-deger ara-mono">0.1.0</span></div><div class="tarus-ayar-satir-aciklama">Dosya ve klasör adlarını anında arayan, indeksli arama aracı</div></div></div></div>
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">Güncelleme</div><div class="tarus-ayar-satir-aciklama">Sürüm güncel</div></div><div class="tarus-ayar-satir-denetim"><button class="tarus-ayar-dugme" type="button">Denetle</button></div></div>
+                <div class="tarus-ayar-satir"><div class="tarus-ayar-satir-metin"><div class="tarus-ayar-satir-etiket">Lisans</div><div class="tarus-ayar-satir-aciklama">MIT · açık kaynak · github.com/tarusatolye/tAra</div></div><div class="tarus-ayar-satir-denetim"><button class="tarus-ayar-dugme" type="button">Kullanım sözleşmesi</button></div></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <footer class="tarus-kabuk-durum"><span class="tarus-kabuk-surum">0.1.0</span><span class="tarus-kabuk-durum-ozel">1.927.021 öğe indekslendi · güncel</span><a class="tarus-kabuk-baglanti" href="https://tarus.tr">tarus.tr</a></footer>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  if (q.get('tema')) document.documentElement.className = 'platform-win theme-' + q.get('tema');
+  function git(s){
+    document.querySelectorAll('.ara-sayfa').forEach(e => e.classList.toggle('is-acik', e.id === 's-' + s));
+    document.querySelectorAll('.tarus-yan-oge').forEach(e => e.classList.toggle('is-aktif', e.dataset.s === s));
+  }
+  document.querySelectorAll('.tarus-yan-oge').forEach(b => b.onclick = () => git(b.dataset.s));
+  if (q.get('s')) git(q.get('s'));
+</script>
+</body>
+</html>
