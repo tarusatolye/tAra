@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="tr" class="platform-win theme-karanlik">
+<head>
+<meta charset="utf-8">
+<title>tAra 0.1.1: arayüz taslağı</title>
+<link rel="stylesheet" href="stil/tarus-taban.css">
+<link rel="stylesheet" href="stil/tarus.css">
+<link rel="stylesheet" href="stil/tarus-bilesen.css">
+<link rel="stylesheet" href="stil/tarus-tema-yamasi.css">
+<link rel="stylesheet" href="stil/tarus-atomik.css">
+<link rel="stylesheet" href="stil/tarus-masaustu-ayarlar.css">
+<style>
+  html, body { margin: 0; background: #0b0b0b; color: var(--text); font-family: inherit; }
+  .not { max-width: 980px; margin: 16px auto 8px; padding: 0 4px; color: var(--muted2); font-size: 13px; line-height: 1.5; }
+  .not b { color: var(--text); }
+  .pencere { width: 980px; height: 560px; margin: 0 auto 28px; border: 1px solid var(--bdr-2); border-radius: 10px; background: var(--bg, #111); display: flex; flex-direction: column; padding: 10px 14px 0; box-sizing: border-box; gap: 8px; overflow: hidden; }
+  .ust { display: flex; align-items: center; gap: 8px; }
+  .kutu { flex: 1; display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; background: var(--yuzey-kart); border: 1px solid var(--bdr-2); border-radius: 10px; }
+  .kutu input { flex: 1; background: none; border: 0; outline: 0; color: var(--text); font-size: 14px; font-family: inherit; }
+  .kutu .say { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .ikon { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--bdr-2); border-radius: 10px; background: var(--yuzey-kart); color: var(--muted2); }
+  .ikon.is-akt { color: var(--text); border-color: var(--accent); }
+  .suz { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .chip { height: 26px; padding: 0 9px; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted2); background: var(--yuzey-kart); border: 1px solid var(--bdr-2); border-radius: 8px; }
+  .chip.on { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .ayr { width: 1px; height: 16px; background: var(--bdr-2); margin: 0 2px; }
+  .liste { flex: 1; min-height: 0; border: 1px solid var(--bdr-2); border-radius: 10px 10px 0 0; border-bottom: 0; background: var(--yuzey-kart); overflow: hidden; }
+  .sat { display: grid; grid-template-columns: minmax(200px, 1.2fr) minmax(260px, 2fr) 70px 118px; gap: 10px; align-items: center; height: 24px; padding: 0 10px; font-size: 12.5px; white-space: nowrap; }
+  .sat span { overflow: hidden; text-overflow: ellipsis; }
+  .sat.bas { height: 24px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--bdr-2); }
+  .sat.sec { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+  .sat .ad { display: flex; align-items: center; gap: 6px; }
+  .sat .ad svg { color: var(--muted2); flex-shrink: 0; }
+  .sat mark { background: none; color: var(--accent-lt); font-weight: 700; }
+  .sat .y { color: var(--muted); } .sat .s { text-align: right; color: var(--muted2); } .sat .t { color: var(--muted2); }
+  .alt { height: 22px; display: flex; justify-content: space-between; align-items: center; padding: 0 10px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--bdr-2); margin: 0 -14px; }
+  .ayar { padding: 14px 18px; overflow: hidden; }
+  .ayar h2 { margin: 0 0 8px; font-size: 16px; }
+  .satir { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--bdr-2); }
+  .satir .e { font-size: 13px; } .satir .a { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .kis { display: flex; align-items: center; gap: 8px; }
+  kbd { font-family: ui-monospace, Consolas, monospace; font-size: 12px; padding: 2px 8px; border: 1px solid var(--bdr-2); border-radius: 6px; }
+  .btn { height: 28px; padding: 0 12px; display: inline-flex; align-items: center; border: 1px solid var(--bdr-2); border-radius: 8px; font-size: 12px; background: var(--yuzey-kart); }
+  .hata { grid-column: 1 / -1; font-size: 12px; color: #f59e0b; margin: -2px 0 0; }
+</style>
+</head>
+<body>
+<div class="not"><b>1. Sol menü kalktı.</b> Ayarlar ve Hakkında arama kutusunun sağında simge. <b>2. Yoğun liste:</b> satır 24 px (şimdi ~34 px), filtreler tek sıra, Yol sütunu geniş; 560 px yükseklikte 19 satır sığar. Aşağıdaki liste Everything'e yakın yoğunlukta.</div>
+
+<div class="pencere">
+  <div class="ust">
+    <div class="kutu">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input value="rapor *.pdf"><span class="say">54 sonuç · 32 ms</span>
+    </div>
+    <span class="ikon" title="Ayarlar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span>
+    <span class="ikon" title="Hakkında"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+  </div>
+  <div class="suz">
+    <span class="chip">Aa</span><span class="chip">“ab”</span><span class="chip on">Yol</span><span class="chip">.*</span><span class="ayr"></span>
+    <span class="chip on">Tümü</span><span class="chip">Klasör</span><span class="chip">Belge</span><span class="chip">Resim</span><span class="chip">Ses</span><span class="chip">Video</span><span class="chip">Arşiv</span><span class="chip">Kod</span><span class="ayr"></span>
+    <span class="chip">Boyut ▾</span><span class="chip">Tarih ▾</span><span class="chip">Sürücü ▾</span>
+  </div>
+  <div class="liste">
+    <div class="sat bas"><span>Ad ▴</span><span>Yol</span><span class="s">Boyut</span><span>Değişme</span></div>
+    <div class="sat sec"><span class="ad"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span><mark>rapor</mark>-2026-kasim.pdf</span></span><span class="y">D:\Projeler\Kadıköy\Teslim</span><span class="s">2,4 MB</span><span class="t">28.11.2026 14:07</span></div>
+    <div class="sat"><span class="ad"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span><mark>rapor</mark>-yangin-senaryosu.pdf</span></span><span class="y">D:\Projeler\Kadıköy\Yangın</span><span class="s">860 KB</span><span class="t">21.11.2026 09:42</span></div>
+    <div class="sat"><span class="ad"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>Haftalık <mark>rapor</mark>_47.pdf</span></span><span class="y">C:\Users\Emre\Belgeler\Ofis</span><span class="s">312 KB</span><span class="t">20.11.2026 17:31</span></div>
+    <div class="sat"><span class="ad"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>Keşif <mark>rapor</mark>ı.pdf</span></span><span class="y">D:\Projeler\Beşiktaş\Keşif</span><span class="s">5,1 MB</span><span class="t">03.11.2026 11:15</span></div>
+    <div class="sat"><span class="ad"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>Zemin etüt <mark>rapor</mark>u.pdf</span></span><span class="y">D:\Projeler\Beşiktaş\Zemin</span><span class="s">9,7 MB</span><span class="t">29.10.2026 16:50</span></div>
+    <div class="sat"><span class="ad"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span><mark>rapor</mark>_taslak_v3.pdf</span></span><span class="y">C:\Users\Emre\İndirilenler</span><span class="s">1,1 MB</span><span class="t">14.10.2026 10:02</span></div>
+    <div class="sat"><span class="ad"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>Yıllık <mark>rapor</mark>-2025.pdf</span></span><span class="y">D:\Arşiv\Muhasebe\2025</span><span class="s">3,3 MB</span><span class="t">12.01.2026 13:20</span></div>
+    <div class="sat"><span class="ad"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>Saha <mark>rapor</mark>ı 12.pdf</span></span><span class="y">D:\Projeler\Üsküdar\Saha</span><span class="s">2,0 MB</span><span class="t">05.09.2026 08:44</span></div>
+  </div>
+  <div class="alt"><span>2.170.417 öğe indekslendi · güncel</span><span>↑↓ gez · Enter aç · Ctrl+Enter klasörde göster · Sağ tık: menü</span></div>
+</div>
+
+<div class="not"><b>4. Ayarlar › Genel.</b> Kısayol satırı tam genişlikte; kayıt başarısızsa kısa Türkçe uyarı (ham sistem hatası gösterilmez), metin seçimi kapalı. Varsayılan kısayol <kbd>Shift+F</kbd> (karar: kullanıcı). Uyarı: tek başına Shift+F her büyük «F» yazışını yakalar; Ctrl+Shift+F ya da Ctrl+Alt+F daha güvenli.</div>
+<div class="pencere ayar">
+  <h2>Ayarlar › Genel</h2>
+  <div class="satir"><div><div class="e">Genel kısayol</div><div class="a">Her yerden arama penceresini açar</div></div><div class="kis"><kbd>Shift</kbd>+<kbd>F</kbd><span class="btn">Değiştir</span></div>
+    <div class="hata">Bu kısayol başka bir program tarafından kullanılıyor. Başka bir kısayol seçin.</div></div>
+  <div class="satir"><div><div class="e">Windows ile başlat</div><div class="a">Oturum açılınca arka planda çalışır</div></div><span class="btn">Açık</span></div>
+</div>
+
+<div class="not"><b>3. İndeks kapsamı</b> (3,98 M ↔ 2,17 M): ayrı inceleme sonucu onay sonrası eklenecek; şimdiki varsayılan hariç listesi (node_modules, .git, target, WinSxS) ve erişilemeyen sistem klasörleri farkın ana nedeni olabilir.</div>
+</body>
+</html>

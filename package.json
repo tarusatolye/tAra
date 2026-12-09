@@ -1,7 +1,7 @@
 {
   "name": "tara",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "tAra — macOS ve Windows için dosya ve klasör adlarını indeksleyip anında arayan araç",
   "author": "tarusatolye <yazilim@tarus.tr>",
   "license": "MIT",

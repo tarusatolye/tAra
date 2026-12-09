@@ -15,5 +15,5 @@ Alt dize, joker (`*`, `?`), düzenli ifade, tam sözcük, büyük/küçük harf,
 usn-journal-rs MIT; notify CC0/Artistic-2.0; ignore/walkdir MIT/Unlicense; regex MIT/Apache-2.0. `ntfs-reader` lisansı doğrulanmadı. GPL kod kopyalanmaz.
 
 ## Açık
-- Genel kısayol varsayılanı: Alt+F (kullanıcı kararı, 2026-12-09).
+- Genel kısayol varsayılanı: Shift+F (kullanıcı kararı, 2026-12-09; ilk karar Alt+F idi).
 - GitHub deposu `tarusatolye/tAra`: kullanıcı açılmasını söyleyene kadar açılmadı.

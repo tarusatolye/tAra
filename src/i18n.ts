@@ -2,7 +2,7 @@ import type { Dil } from "./types/app";
 
 const TR = {
   appTitle: "tAra",
-  menuAra: "Ara",
+  menuAra: "Ara", menuAyarlar: "Ayarlar", menuHakkinda: "Hakkında", geri: "Geri",
   placeholder: "Dosya veya klasör adı yaz…",
   sonuc: "sonuç",
   tumu: "Tümü", klasor: "Klasör", belge: "Belge", resim: "Resim", ses: "Ses", video: "Video", arsiv: "Arşiv", kod: "Kod",
@@ -38,7 +38,7 @@ const TR = {
 
 const EN: typeof TR = {
   appTitle: "tAra",
-  menuAra: "Search",
+  menuAra: "Search", menuAyarlar: "Settings", menuHakkinda: "About", geri: "Back",
   placeholder: "Type a file or folder name…",
   sonuc: "results",
   tumu: "All", klasor: "Folder", belge: "Document", resim: "Image", ses: "Audio", video: "Video", arsiv: "Archive", kod: "Code",

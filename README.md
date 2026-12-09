@@ -29,7 +29,7 @@
 - **Süzgeçler:** tür (klasör, belge, resim, ses, video, arşiv, kod), boyut, tarih ve sürücü.
 - **Türkçe uyumlu:** `İ/ı/I/i` ve `ç ğ ö ş ü` farkı aramayı bozmaz.
 - **İndeks:** bellekte tutulur, diske yazılır; açılışta hemen kullanılır, arka planda tazelenir. Değişiklikler Windows'ta `ReadDirectoryChangesW`, macOS'ta FSEvents ile izlenir.
-- **Sessiz çalışır:** tepsi simgesi, genel kısayol (varsayılan `Alt+F`) ve girişte başlatma.
+- **Sessiz çalışır:** tepsi simgesi, genel kısayol (varsayılan `Shift+F`) ve girişte başlatma.
 - **Türkçe / English arayüz:** temalar Ayarlar'dan seçilir.
 
 | Özellik | Windows | macOS |
@@ -68,7 +68,7 @@ Windows'ta Rust GNU araç zinciri Türkçe karakterli yolda derleyemez; derlemey
 
 - Yalnız dosya ve klasör adı, boyut ve tarih indekslenir; dosya içeriği okunmaz.
 - İndeks ve ayarlar yalnız bu bilgisayarda saklanır.
-- Varsayılan kısayol `Alt+F` başka uygulamalarla çakışabilir; Ayarlar'dan değiştirilir.
+- Varsayılan kısayol `Shift+F` başka uygulamalarla çakışabilir; Ayarlar'dan değiştirilir.
 
 ### ◢ Lisans
 

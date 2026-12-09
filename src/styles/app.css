@@ -6,25 +6,28 @@ body { background-color: var(--bg); color: var(--text); font-size: var(--fs-md);
 * { box-sizing: border-box; }
 button { font-family: inherit; }
 
-.ara-sayfa { display: flex; flex-direction: column; height: 100%; padding: 16px 20px 16px; gap: 12px; position: relative; }
-.ara-kutu { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; background: var(--yuzey-kart); border: 1px solid var(--bdr-2); border-radius: var(--r-md); flex-shrink: 0; }
+.ara-sayfa { display: flex; flex-direction: column; height: 100%; padding: 12px 16px 12px; gap: 8px; position: relative; }
+.ara-ust { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.ara-ust .ara-kutu { flex: 1; min-width: 0; }
+.ara-geri { display: flex; align-items: center; gap: 8px; padding: 8px 16px 0; font-weight: 600; }
+.ara-kutu { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; background: var(--yuzey-kart); border: 1px solid var(--bdr-2); border-radius: var(--r-md); flex-shrink: 0; }
 .ara-kutu:focus-within { border-color: var(--accent); }
 .ara-kutu svg { color: var(--muted); flex-shrink: 0; }
 .ara-kutu input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--text); font-size: 15px; font-family: inherit; user-select: text; }
 .ara-sayi { color: var(--muted); font-size: var(--fs-sm); white-space: nowrap; }
-.ara-suzgec { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex-shrink: 0; }
-.ara-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; font: inherit; font-size: var(--fs-sm); color: var(--muted2); background: transparent; border: 1px solid var(--bdr-2); border-radius: 8px; cursor: pointer; }
+.ara-suzgec { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; flex-shrink: 0; overflow: hidden; }
+.ara-chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 7px; flex-shrink: 0; font: inherit; font-size: 12px; color: var(--muted2); background: transparent; border: 1px solid var(--bdr-2); border-radius: 8px; cursor: pointer; }
 .ara-chip.is-acik { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .ara-chip.mono { font-family: ui-monospace, Consolas, monospace; }
 .ara-ayrac { width: 1px; height: 18px; background: var(--bdr-2); margin: 0 4px; }
-.ara-secim { width: 150px; }
-.ara-secim .tarus-ayar-secim { width: 100%; }
+.ara-sel { appearance: none; padding: 0 8px; width: auto; min-width: 0; cursor: pointer; color-scheme: dark; }
+.ara-sel option { background: var(--yuzey-kart); color: var(--text); }
 
 .ara-liste { flex: 1; min-height: 0; border: 1px solid var(--bdr-2); border-radius: var(--r-md); background: var(--yuzey-kart); display: flex; flex-direction: column; overflow: hidden; }
 .ara-govde { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
-.ara-satir { display: grid; grid-template-columns: minmax(200px, 1.6fr) minmax(140px, 1.3fr) 76px 128px; gap: 12px; align-items: center; height: 34px; padding: 0 14px; font-size: var(--fs-sm); color: var(--text); white-space: nowrap; }
+.ara-satir { display: grid; grid-template-columns: minmax(180px, 1.2fr) minmax(220px, 2fr) 70px 118px; gap: 10px; align-items: center; height: 20px; padding: 0 10px; font-size: 12px; color: var(--text); white-space: nowrap; }
 .ara-satir > span { overflow: hidden; text-overflow: ellipsis; }
-.ara-bas { height: 32px; flex-shrink: 0; border-bottom: 1px solid var(--bdr-2); }
+.ara-bas { height: 22px; flex-shrink: 0; border-bottom: 1px solid var(--bdr-2); }
 .ara-baslik-dugme { background: none; border: 0; padding: 0; text-align: left; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
 .ara-baslik-dugme.ara-sag { text-align: right; }
 .ara-satir:not(.ara-bas):hover { background: var(--card-2); }
@@ -36,16 +39,17 @@ button { font-family: inherit; }
 .ara-yol { color: var(--muted); }
 .ara-sag { text-align: right; color: var(--muted2); }
 .ara-tarih { color: var(--muted2); }
-.ara-ipucu { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 8px 14px; border-top: 1px solid var(--bdr-2); color: var(--muted); font-size: var(--fs-sm); flex-shrink: 0; }
+.ara-ipucu { display: flex; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; font-size: 11.5px; gap: 4px 16px; padding: 4px 10px; border-top: 1px solid var(--bdr-2); color: var(--muted); font-size: var(--fs-sm); flex-shrink: 0; }
 kbd { font-family: ui-monospace, Consolas, monospace; font-size: 11px; padding: 1px 6px; border: 1px solid var(--bdr-2); border-radius: 5px; color: var(--muted2); }
 
 .ara-menu { position: fixed; z-index: 50; min-width: 200px; padding: 4px; display: flex; flex-direction: column; background: var(--yuzey-kart); border: 1px solid var(--bdr-2); border-radius: var(--r-md); box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
 .ara-menu button { text-align: left; padding: 7px 10px; background: none; border: 0; border-radius: 6px; color: var(--text); font-size: var(--fs-sm); cursor: pointer; }
 .ara-menu button:hover { background: var(--card-2); }
 
-.ara-kisayol-satir { display: flex; align-items: center; gap: 8px; }
+.ara-kisayol { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 0; }
+.ara-kisayol-satir { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .ara-tuslar { display: inline-flex; gap: 4px; align-items: center; color: var(--muted); }
-.ara-hata { margin: 4px 0 0; color: var(--danger, #ef4444); font-size: var(--fs-sm); }
+.ara-hata { margin: 0; max-width: 340px; text-align: right; color: var(--danger, #ef4444); font-size: 12px; user-select: none; }
 .ara-ekle { display: flex; gap: 8px; align-items: center; }
 .ara-ekle input { width: 220px; }
 .ara-haric { padding: 0 16px 12px; }

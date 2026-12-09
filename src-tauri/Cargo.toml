@@ -1,6 +1,6 @@
 [package]
 name = "tara"
-version = "0.1.0"
+version = "0.1.1"
 description = "tAra — macOS ve Windows için dosya ve klasör adlarını indeksleyip anında arayan araç"
 authors = ["tarusatolye <yazilim@tarus.tr>"]
 license = "MIT"

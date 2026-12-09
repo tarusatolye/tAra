@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { File, Folder, Search, SearchX } from "lucide-react";
+import { File, Folder, Info, Search, SearchX, Settings } from "lucide-react";
 import { ara, dosyaAc, klasordeGoster, suruculer } from "../api/tauri";
 import { t, type Anahtar } from "../i18n";
 import type { Ayar, Sonuc, Sorgu, Surucu } from "../types/app";
-import { BosDurum, Secim } from "./ayarlar";
+import { BosDurum, SimgeDugmesi } from "./ayarlar";
 
-const SATIR = 34;
+const SATIR = 20;
 const SAYFA = 500;
 const TURLER: Array<[string, Anahtar]> = [
   ["hepsi", "tumu"], ["klasor", "klasor"], ["belge", "belge"], ["resim", "resim"], ["ses", "ses"], ["video", "video"], ["arsiv", "arsiv"], ["kod", "kod"]
@@ -69,9 +69,15 @@ function vurgula(ad: string, terimler: string[]): React.ReactNode {
   return out;
 }
 
-interface Props { ayar: Ayar; odak: number; indeksleniyor: boolean; toplamOge: number }
+const Sec: React.FC<{ deger: string; onDegis: (v: string) => void; etiket: string; secenekler: { value: string; label: string }[] }> = ({ deger, onDegis, etiket, secenekler }) => (
+  <select className={`ara-chip ara-sel${deger !== secenekler[0].value ? " is-acik" : ""}`} value={deger} aria-label={etiket} title={etiket} onChange={(e) => onDegis(e.target.value)}>
+    {secenekler.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+  </select>
+);
 
-export const AraSayfasi: React.FC<Props> = ({ ayar, odak, indeksleniyor, toplamOge }) => {
+interface Props { ayar: Ayar; odak: number; indeksleniyor: boolean; toplamOge: number; onAyarlar: () => void; onHakkinda: () => void }
+
+export const AraSayfasi: React.FC<Props> = ({ ayar, odak, indeksleniyor, toplamOge, onAyarlar, onHakkinda }) => {
   const dil = ayar.language;
   const [metin, setMetin] = useState("");
   const [harf, setHarf] = useState(ayar.buyukKucukVarsayilan);
@@ -194,14 +200,18 @@ export const AraSayfasi: React.FC<Props> = ({ ayar, odak, indeksleniyor, toplamO
   const chip = (acik: boolean, set: (b: boolean) => void, ad: string, ipucu: string, mono = true) => (
     <button type="button" className={`ara-chip${mono ? " mono" : ""}${acik ? " is-acik" : ""}`} title={ipucu} aria-pressed={acik} onClick={() => set(!acik)}>{ad}</button>
   );
-  const kokSecenekleri = [{ value: "", label: t(dil, "tumSuruculer") }, ...liste.map((s) => ({ value: s.yol, label: `${s.yol}  ${s.ad}`.trim() }))];
+  const kokSecenekleri = [{ value: "", label: t(dil, "surucu") }, ...liste.map((s) => ({ value: s.yol, label: `${s.yol}  ${s.ad}`.trim() }))];
 
   return (
     <div className="ara-sayfa" onClick={() => setMenu(null)} onKeyDown={tusa}>
+      <div className="ara-ust">
       <div className="ara-kutu">
         <Search size={18} aria-hidden="true" />
         <input ref={girdi} value={metin} onChange={(e) => setMetin(e.target.value)} placeholder={t(dil, "placeholder")} aria-label={t(dil, "menuAra")} spellCheck={false} autoFocus />
         <span className="ara-sayi">{hata ? "!" : `${toplam.toLocaleString("tr-TR")} ${t(dil, "sonuc")}${ms !== null ? ` · ${ms < 10 ? ms.toFixed(1) : Math.round(ms)} ms` : ""}`}</span>
+      </div>
+        <SimgeDugmesi simge={Settings} etiket={t(dil, "menuAyarlar")} onClick={onAyarlar} />
+        <SimgeDugmesi simge={Info} etiket={t(dil, "menuHakkinda")} onClick={onHakkinda} />
       </div>
       <div className="ara-suzgec">
         {chip(harf, setHarf, "Aa", t(dil, "chipHarf"))}
@@ -213,11 +223,11 @@ export const AraSayfasi: React.FC<Props> = ({ ayar, odak, indeksleniyor, toplamO
           <button key={k} type="button" className={`ara-chip${tur === k ? " is-acik" : ""}`} onClick={() => setTur(k)}>{t(dil, ad)}</button>
         ))}
         <span className="ara-ayrac" />
-        <div className="ara-secim"><Secim deger={boyut} onDegis={setBoyut} etiket={t(dil, "boyut")} secenekler={[
-          { value: "0", label: `${t(dil, "boyut")}: ${t(dil, "herhangi")}` }, { value: "1", label: t(dil, "b1") }, { value: "2", label: t(dil, "b2") }, { value: "3", label: t(dil, "b3") }, { value: "4", label: t(dil, "b4") }]} /></div>
-        <div className="ara-secim"><Secim deger={tarih} onDegis={setTarih} etiket={t(dil, "tarih")} secenekler={[
-          { value: "0", label: `${t(dil, "tarih")}: ${t(dil, "herhangi")}` }, { value: "1", label: t(dil, "t1") }, { value: "2", label: t(dil, "t2") }, { value: "3", label: t(dil, "t3") }, { value: "4", label: t(dil, "t4") }]} /></div>
-        {liste.length > 1 && <div className="ara-secim"><Secim deger={kok} onDegis={setKok} etiket={t(dil, "surucu")} secenekler={kokSecenekleri} /></div>}
+        <Sec deger={boyut} onDegis={setBoyut} etiket={t(dil, "boyut")} secenekler={[
+          { value: "0", label: t(dil, "boyut") }, { value: "1", label: t(dil, "b1") }, { value: "2", label: t(dil, "b2") }, { value: "3", label: t(dil, "b3") }, { value: "4", label: t(dil, "b4") }]} />
+        <Sec deger={tarih} onDegis={setTarih} etiket={t(dil, "tarih")} secenekler={[
+          { value: "0", label: t(dil, "tarih") }, { value: "1", label: t(dil, "t1") }, { value: "2", label: t(dil, "t2") }, { value: "3", label: t(dil, "t3") }, { value: "4", label: t(dil, "t4") }]} />
+        {liste.length > 1 && <Sec deger={kok} onDegis={setKok} etiket={t(dil, "surucu")} secenekler={kokSecenekleri} />}
       </div>
       <div className="ara-liste">
         <div className="ara-satir ara-bas">
@@ -240,7 +250,7 @@ export const AraSayfasi: React.FC<Props> = ({ ayar, odak, indeksleniyor, toplamO
                       onDoubleClick={() => void dosyaAc(s.yol)}
                       onContextMenu={(e) => { e.preventDefault(); setSecili(i); setMenu({ x: e.clientX, y: e.clientY, i }); }}
                     >
-                      <span className="ara-ad">{s.klasor ? <Folder size={15} aria-hidden="true" /> : <File size={15} aria-hidden="true" />}<span>{vurgula(s.ad, terimler)}</span></span>
+                      <span className="ara-ad">{s.klasor ? <Folder size={14} aria-hidden="true" /> : <File size={14} aria-hidden="true" />}<span>{vurgula(s.ad, terimler)}</span></span>
                       <span className="ara-yol" title={s.klasorYolu}>{s.klasorYolu}</span>
                       <span className="ara-sag">{s.klasor ? "" : boyutYaz(s.boyut)}</span>
                       <span className="ara-tarih">{tarihYaz(s.tarih)}</span>

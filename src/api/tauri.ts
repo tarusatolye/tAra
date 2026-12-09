@@ -7,8 +7,8 @@ export const tauriMi = (): boolean => typeof window !== "undefined" && "__TAURI_
 
 // Tarayıcıda (npm run dev) arayüzü denemek için sahte veri.
 const SAHTE_AYAR: Ayar = {
-  language: "tr", theme: "system", startAtLogin: false, kapatincaTepsi: true, kisayol: "Alt+F", koklerAyarli: false,
-  kokler: [], haric: ["node_modules", ".git", "target"], gizliDahil: false, buyukKucukVarsayilan: false, yoldaVarsayilan: true
+  language: "tr", theme: "system", startAtLogin: false, kapatincaTepsi: true, kisayol: "Shift+F", koklerAyarli: false,
+  kokler: [], haric: [], gizliDahil: true, buyukKucukVarsayilan: false, yoldaVarsayilan: true
 };
 const SAHTE_SURUCULER: Surucu[] = [
   { yol: "C:\\", ad: "Sistem", tur: "sabit", dosya_sistemi: "NTFS", acik: true },

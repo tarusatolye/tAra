@@ -76,14 +76,11 @@ pub fn suruculer() -> Vec<Surucu> {
 pub fn varsayilan_haric() -> Vec<String> {
     #[cfg(windows)]
     {
-        vec!["node_modules".into(), ".git".into(), "target".into(), "C:\\Windows\\WinSxS".into()]
+        Vec::new() // Everything gibi her şey indekslenir; kullanıcı Ayarlar'dan hariç tutabilir
     }
     #[cfg(not(windows))]
     {
         vec![
-            "node_modules".into(),
-            ".git".into(),
-            "target".into(),
             "/System/Volumes".into(),
             "/Volumes".into(),
             "/dev".into(),

@@ -69,7 +69,7 @@ export const KisayolKutusu: React.FC<Props> = ({ dil, deger, onDegis, baslangicH
           />
         )}
       </div>
-      {(hata || ilkHata) && <p className="ara-hata">{hata ? hata : `${t(dil, "kisKayitsiz")} ${ilkHata}`}</p>}
+      {(hata || ilkHata) && <p className="ara-hata">{hata || ilkHata}</p>}
     </div>
   );
 };

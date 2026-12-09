@@ -8,7 +8,7 @@ use tara_cekirdek::Sorgu;
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let kok = std::path::PathBuf::from(&a[0]);
-    let haric = Haric::yeni(&varsayilan_haric(), false);
+    let haric = Haric::yeni(&(if std::env::var("TARA_HARICSIZ").is_ok() { vec![] } else { varsayilan_haric() }), std::env::var("TARA_GIZLI").is_ok());
     let t0 = Instant::now();
     let hizli = std::env::var("TARA_MFT").is_ok();
     let mut ind = tara_cekirdek::tarama::tara_secenekli(&[kok], &haric, &AtomicU64::new(0), &AtomicBool::new(false), hizli);

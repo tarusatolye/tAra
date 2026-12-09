@@ -45,11 +45,11 @@ impl Default for Ayar {
             theme: "system".into(),
             start_at_login: false,
             kapatinca_tepsi: true,
-            kisayol: "Alt+F".into(),
+            kisayol: "Shift+F".into(),
             kokler_ayarli: false,
             kokler: vec![],
             haric: varsayilan_haric(),
-            gizli_dahil: false,
+            gizli_dahil: true,
             buyuk_kucuk_varsayilan: false,
             yolda_varsayilan: true,
         }
@@ -198,8 +198,14 @@ fn kisayol_kaydet(app: &AppHandle, k: &str) -> Result<(), String> {
     if k.is_empty() {
         return Ok(());
     }
-    let sc: Shortcut = k.parse().map_err(|e| format!("{e}"))?;
-    gs.register(sc).map_err(|e| e.to_string())
+    let sc: Shortcut = k.parse().map_err(|_| "Bu tuş birleşimi kısayol olarak kullanılamaz.".to_string())?;
+    gs.register(sc).map_err(|e| {
+        if e.to_string().contains("already registered") {
+            "Bu kısayol başka bir program tarafından kullanılıyor. Başka bir kısayol seçin.".to_string()
+        } else {
+            "Kısayol kaydedilemedi. Başka bir kısayol seçin.".to_string()
+        }
+    })
 }
 
 #[tauri::command]
@@ -323,6 +329,16 @@ pub fn run() {
                 .ok()
                 .and_then(|s| serde_json::from_str(&s).ok())
                 .unwrap_or_default();
+            let mut ayar: Ayar = ayar;
+            // 0.1.0 varsayılan hariç listesi (node_modules, .git…) 1,5 milyon öğeyi dışarıda bırakıyordu; eski varsayılanı yeniye taşı.
+            const ESKI: [&str; 4] = ["node_modules", ".git", "target", r"C:\Windows\WinSxS"];
+            if !ayar.haric.is_empty() && ayar.haric.iter().all(|h| ESKI.contains(&h.as_str())) {
+                ayar.haric = varsayilan_haric();
+                ayar.gizli_dahil = true;
+            }
+            if ayar.kisayol == "Alt+F" {
+                ayar.kisayol = "Shift+F".into(); // 0.1.0 varsayılanı
+            }
             let indeks = Indeks::yukle(&dizin.join("indeks.bin")).unwrap_or_default();
             let kisayol = ayar.kisayol.clone();
             let tr = ayar.language != "en";
