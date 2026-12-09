@@ -36,6 +36,12 @@ struct Ayar {
     gizli_dahil: bool,
     buyuk_kucuk_varsayilan: bool,
     yolda_varsayilan: bool,
+    /// Sütun genişlikleri ve görünürlük (arayüz yazar/okur; boşsa varsayılan).
+    sutunlar: serde_json::Value,
+    /// Son aramalar (en yeni başta).
+    gecmis: Vec<String>,
+    /// Kayıtlı aramalar: arayüzün tanımladığı nesneler.
+    kayitli: Vec<serde_json::Value>,
 }
 
 impl Default for Ayar {
@@ -52,6 +58,9 @@ impl Default for Ayar {
             gizli_dahil: true,
             buyuk_kucuk_varsayilan: false,
             yolda_varsayilan: true,
+            sutunlar: serde_json::Value::Null,
+            gecmis: vec![],
+            kayitli: vec![],
         }
     }
 }
@@ -246,6 +255,29 @@ fn kisayol_ata(app: AppHandle, u: State<Uyg>, kisayol: String) -> Result<Ayar, S
     Ok(a.clone())
 }
 
+/// Sürükle-bırak önizleme simgesi (uygulama veri klasörüne yazılır).
+#[tauri::command]
+fn surukle_ikon(u: State<Uyg>) -> String {
+    let p = u.dizin.join("surukle.png");
+    if !p.exists() {
+        let _ = std::fs::write(&p, include_bytes!("../icons/32x32.png"));
+    }
+    p.to_string_lossy().into_owned()
+}
+
+#[tauri::command]
+fn pencere_gizle(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.hide();
+    }
+}
+
+/// Dosya ve klasörleri geri dönüşüm kutusuna taşır; başarısız olanların yolunu döndürür.
+#[tauri::command]
+fn cope_at(yollar: Vec<String>) -> Vec<String> {
+    yollar.into_iter().filter(|y| trash::delete(y).is_err()).collect()
+}
+
 #[tauri::command]
 fn kisayol_hata(u: State<Uyg>) -> String {
     u.kisayol_hata.lock().unwrap().clone()
@@ -313,6 +345,8 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _a, _c| goster(app)))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_drag::init())
+        .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec!["--gizli"])))
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
@@ -357,6 +391,17 @@ pub fn run() {
                 kisayol_hata: Mutex::new(String::new()),
             });
             let handle = app.handle().clone();
+            // Küçük ekranda pencere ekrana sığsın (varsayılan 1280×760).
+            if let Some(w) = handle.get_webview_window("main") {
+                if let (Ok(Some(m)), Ok(b)) = (w.current_monitor(), w.outer_size()) {
+                    let ms = m.size();
+                    let (gw, gh) = (ms.width as f64 * 0.92, ms.height as f64 * 0.92);
+                    if b.width as f64 > gw || b.height as f64 > gh {
+                        let _ = w.set_size(tauri::PhysicalSize::new((b.width as f64).min(gw) as u32, (b.height as f64).min(gh) as u32));
+                        let _ = w.center();
+                    }
+                }
+            }
             if let Err(e) = kisayol_kaydet(&handle, &kisayol) {
                 *handle.state::<Uyg>().kisayol_hata.lock().unwrap() = e;
             }
@@ -415,6 +460,9 @@ pub fn run() {
             set_ayar,
             kisayol_ata,
             kisayol_hata,
+            pencere_gizle,
+            surukle_ikon,
+            cope_at,
             suruculer_listesi,
             ara,
             durum,

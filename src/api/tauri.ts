@@ -8,7 +8,7 @@ export const tauriMi = (): boolean => typeof window !== "undefined" && "__TAURI_
 // Tarayıcıda (npm run dev) arayüzü denemek için sahte veri.
 const SAHTE_AYAR: Ayar = {
   language: "tr", theme: "system", startAtLogin: false, kapatincaTepsi: true, kisayol: "Shift+F", koklerAyarli: false,
-  kokler: [], haric: [], gizliDahil: true, buyukKucukVarsayilan: false, yoldaVarsayilan: true
+  kokler: [], haric: [], gizliDahil: true, buyukKucukVarsayilan: false, yoldaVarsayilan: true, sutunlar: null, gecmis: [], kayitli: []
 };
 const SAHTE_SURUCULER: Surucu[] = [
   { yol: "C:\\", ad: "Sistem", tur: "sabit", dosya_sistemi: "NTFS", acik: true },
@@ -44,6 +44,26 @@ export async function olay<T>(ad: string, f: (v: T) => void): Promise<UnlistenFn
   return listen<T>(ad, (e) => f(e.payload));
 }
 
+/** Yerel başlık çubuğunu uygulama temasına uydurur (koyu/açık); işletim sistemi temasını izlemesin. */
+export async function pencereTemasi(): Promise<void> {
+  if (!tauriMi()) return;
+  const m = getComputedStyle(document.body).backgroundColor.match(/d+(.d+)?/g);
+  if (!m) return;
+  const [r, g, b] = m.map(Number);
+  const acik = (0.299 * r + 0.587 * g + 0.114 * b) > 140;
+  const { getCurrentWindow } = await import("@tauri-apps/api/window");
+  await getCurrentWindow().setTheme(acik ? "light" : "dark");
+}
+
 export const dosyaAc = (yol: string) => (tauriMi() ? openPath(yol) : Promise.resolve());
 export const klasordeGoster = (yol: string) => (tauriMi() ? revealItemInDir(yol) : Promise.resolve());
 export const urlAc = (url: string) => (tauriMi() ? acUrl(url) : Promise.resolve(void window.open(url, "_blank")));
+
+export const pencereGizle = (): Promise<void> => (tauriMi() ? invoke("pencere_gizle") : Promise.resolve());
+export const copeAt = (yollar: string[]): Promise<string[]> => (tauriMi() ? invoke("cope_at", { yollar }) : Promise.resolve([]));
+export async function disaSurukle(yollar: string[]): Promise<void> {
+  if (!tauriMi() || yollar.length === 0) return;
+  const ikon = await invoke<string>("surukle_ikon");
+  const { startDrag } = await import("@crabnebula/tauri-plugin-drag");
+  await startDrag({ item: yollar, icon: ikon, mode: "copy" });
+}

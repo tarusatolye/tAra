@@ -14,6 +14,16 @@ export interface Ayar {
   gizliDahil: boolean;
   buyukKucukVarsayilan: boolean;
   yoldaVarsayilan: boolean;
+  sutunlar?: Sutunlar | null;
+  gecmis: string[];
+  kayitli: Kayitli[];
+}
+
+export interface Sutunlar { ad: number; yol: number; boyut: number; tarih: number; boyutGoster: boolean; tarihGoster: boolean }
+
+export interface Kayitli {
+  metin: string; tur: string; boyut: string; tarih: string; kok: string;
+  harf: boolean; sozcuk: boolean; yolda: boolean; duzenli: boolean;
 }
 
 export interface Surucu {

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr" class="platform-win theme-karanlik">
+<head>
+<meta charset="utf-8">
+<title>tAra 0.1.2: sütun boyutlandırma taslağı</title>
+<link rel="stylesheet" href="stil/tarus-taban.css">
+<link rel="stylesheet" href="stil/tarus.css">
+<link rel="stylesheet" href="stil/tarus-bilesen.css">
+<link rel="stylesheet" href="stil/tarus-tema-yamasi.css">
+<style>
+  body { margin: 0; background: #0b0b0b; color: var(--text); }
+  .not { max-width: 1240px; margin: 16px auto 8px; color: var(--muted2); font-size: 13px; line-height: 1.6; }
+  .not b { color: var(--text); }
+  .liste { width: 1240px; max-width: calc(100% - 20px); margin: 0 auto 20px; border: 1px solid var(--bdr-2); border-radius: 10px; background: var(--yuzey-kart); overflow: hidden; font-size: 12px; }
+  .sat { display: grid; align-items: center; height: 20px; padding: 0 0 0 10px; white-space: nowrap; }
+  .sat > span { overflow: hidden; text-overflow: ellipsis; padding-right: 10px; }
+  .bas { height: 24px; border-bottom: 1px solid var(--bdr-2); color: var(--muted); font-weight: 600; }
+  .bas > span { position: relative; }
+  .tut { position: absolute; right: 0; top: -4px; bottom: -4px; width: 9px; cursor: col-resize; }
+  .tut::after { content: ""; position: absolute; right: 4px; top: 4px; bottom: 4px; width: 1px; background: var(--bdr-2); }
+  .tut:hover::after, .tut.surukle::after { background: var(--accent); width: 2px; }
+  .sat:not(.bas):hover { background: var(--card-2); }
+  .sag { text-align: right; } .y, .t { color: var(--muted2); }
+  .menu { display: inline-block; margin: 0 auto; padding: 6px; border: 1px solid var(--bdr-2); border-radius: 8px; background: var(--yuzey-kart); font-size: 12px; }
+  .menu div { padding: 4px 10px; } .menu .k::before { content: "✓  "; color: var(--accent-lt); }
+  .menu .k2::before { content: "     "; white-space: pre; }
+</style>
+</head>
+<body>
+<div class="not"><b>Sütun boyutlandırma.</b> Başlıkların arasındaki ince ayracı sürükleyin (imleç değişir, vurgu rengi çıkar); <b>çift tıklayınca</b> sütun içeriğe göre otomatik sığar. Genişlikler Ayarlar dosyasında saklanır, bir sonraki açılışta aynı gelir. Aşağıdaki liste denenebilir.</div>
+<div class="not"><b>Pencere.</b> Varsayılan boyut 1280×760 (ekran küçükse ekrana sığacak şekilde küçülür); son pencere boyutu ve konumu hatırlanır. Aşağıdaki liste bu genişlikte (yol sütunu rahat sığar).</div>
+<div class="liste" id="l"></div>
+<div class="not"><b>Sütun gizleme ve sıra:</b> başlığa sağ tıkla → işaretli kutularla Boyut / Değişme sütunları gizlenir ya da gösterilir (Ad ve Yol her zaman açık). Başlıkları sürükleyip sırayı değiştirme <b>önerilmiyor</b>: dört sütun için gereksiz, kod ve hata riski artar. «Sütunları sıfırla» da menüde.</div>
+<div style="text-align:center"><div class="menu"><div class="k2">Ad</div><div class="k2">Yol</div><div class="k">Boyut</div><div class="k">Değişme</div><div style="border-top:1px solid var(--bdr-2);margin-top:4px">Sütunları sıfırla</div></div></div>
+<script>
+const veri = [["rapor-2026-kasim.pdf","D:\\Projeler\\Kadıköy\\Teslim","2,4 MB","28.11.2026 14:07"],["rapor-yangin-senaryosu.pdf","D:\\Projeler\\Kadıköy\\Yangın","860 KB","21.11.2026 09:42"],["Haftalık rapor_47.pdf","C:\\Users\\Emre\\Belgeler\\Ofis","312 KB","20.11.2026 17:31"],["Keşif raporı.pdf","D:\\Projeler\\Beşiktaş\\Keşif","5,1 MB","03.11.2026 11:15"],["Zemin etüt raporu.pdf","D:\\Projeler\\Beşiktaş\\Zemin","9,7 MB","29.10.2026 16:50"]];
+const ad = ["Ad","Yol","Boyut","Değişme"]; const gen = [340, 620, 90, 140];
+const kutu = document.getElementById("l");
+function ciz() {
+  const sut = gen.map(g => g + "px").join(" ");
+  kutu.innerHTML = "";
+  const bas = document.createElement("div"); bas.className = "sat bas"; bas.style.gridTemplateColumns = sut;
+  ad.forEach((a, i) => {
+    const s = document.createElement("span"); s.textContent = a; if (i == 2) s.className = "sag";
+    const t = document.createElement("i"); t.className = "tut";
+    t.onmousedown = e => { const x0 = e.clientX, g0 = gen[i]; t.classList.add("surukle");
+      const mv = m => { gen[i] = Math.max(50, g0 + m.clientX - x0); bas.style.gridTemplateColumns = gen.map(g => g + "px").join(" "); kutu.querySelectorAll(".sat:not(.bas)").forEach(r => r.style.gridTemplateColumns = bas.style.gridTemplateColumns); };
+      const up = () => { removeEventListener("mousemove", mv); removeEventListener("mouseup", up); t.classList.remove("surukle"); };
+      addEventListener("mousemove", mv); addEventListener("mouseup", up); };
+    t.ondblclick = () => { const m = Math.max(...veri.map(r => r[i].length)) * 7 + 24; gen[i] = Math.max(60, m); ciz(); };
+    s.appendChild(t); bas.appendChild(s);
+  });
+  kutu.appendChild(bas);
+  veri.forEach(r => { const d = document.createElement("div"); d.className = "sat"; d.style.gridTemplateColumns = sut;
+    d.innerHTML = r.map((h, i) => `<span class="${["", "y", "sag", "t"][i]}">${h}</span>`).join(""); kutu.appendChild(d); });
+}
+ciz();
+</script>
+</body>
+</html>

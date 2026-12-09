@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
-import { getAyar, olay, durumOku, setAyar, urlAc } from "./api/tauri";
+import { getAyar, olay, durumOku, setAyar, urlAc, pencereTemasi } from "./api/tauri";
 import { t } from "./i18n";
 import type { Ayar, Durum } from "./types/app";
 import { AraSayfasi } from "./components/AraSayfasi";
@@ -35,6 +35,7 @@ export const App: React.FC = () => {
       const kok = document.documentElement;
       TEMALAR.forEach((c) => kok.classList.remove(`theme-${c}`));
       kok.classList.add(`theme-${coz(ayar.theme)}`);
+      requestAnimationFrame(() => void pencereTemasi());
     };
     uygula();
     const mq = window.matchMedia("(prefers-color-scheme: light)");
@@ -59,7 +60,7 @@ export const App: React.FC = () => {
       onBaglanti={(u) => void urlAc(u)}
       durum={<span>{durumMetin}</span>}
     >
-      {sayfa === "ara" && <AraSayfasi ayar={ayar} odak={odak} onAyarlar={() => setSayfa(YAN_AYARLAR)} onHakkinda={() => setSayfa(YAN_HAKKINDA)} indeksleniyor={durum.taraniyor} toplamOge={durum.taraniyor ? 0 : durum.toplam} />}
+      {sayfa === "ara" && <AraSayfasi ayar={ayar} odak={odak} onAyarlar={() => setSayfa(YAN_AYARLAR)} onHakkinda={() => setSayfa(YAN_HAKKINDA)} kaydet={kaydet} indeksleniyor={durum.taraniyor} toplamOge={durum.taraniyor ? 0 : durum.toplam} />}
       {sayfa !== "ara" && (
         <div className="ara-geri"><SimgeDugmesi simge={ArrowLeft} etiket={t(dil, "geri")} onClick={() => setSayfa("ara")} /><span>{t(dil, sayfa === YAN_AYARLAR ? "menuAyarlar" : "menuHakkinda")}</span></div>
       )}
