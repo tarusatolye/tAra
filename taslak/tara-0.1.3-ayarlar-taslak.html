@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr" class="platform-win theme-karanlik">
+<head>
+<meta charset="utf-8">
+<title>tAra: Ayarlar taslağı (Hakkında birleşik)</title>
+<link rel="stylesheet" href="stil/tarus-taban.css">
+<link rel="stylesheet" href="stil/tarus.css">
+<link rel="stylesheet" href="stil/tarus-bilesen.css">
+<link rel="stylesheet" href="stil/tarus-tema-yamasi.css">
+<style>
+  body { margin: 0; background: #0b0b0b; color: var(--text); font-size: 13px; }
+  .not { max-width: 1240px; margin: 14px auto 8px; color: var(--muted2); line-height: 1.6; }
+  .not b { color: var(--text); }
+  .pen { width: 1240px; height: 560px; margin: 0 auto 22px; border: 1px solid var(--bdr-2); border-radius: 10px; background: var(--bg, #111); display: flex; flex-direction: column; overflow: hidden; }
+  .ust { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--bdr-2); }
+  .geri { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--bdr-2); border-radius: 8px; color: var(--muted2); }
+  .ust b { font-size: 14px; }
+  .gov { flex: 1; min-height: 0; display: grid; grid-template-columns: 170px 1fr; }
+  .nav { padding: 8px; border-right: 1px solid var(--bdr-2); display: flex; flex-direction: column; gap: 2px; }
+  .nav button { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; background: none; border: 0; border-radius: 8px; color: var(--muted2); font: inherit; text-align: left; cursor: pointer; }
+  .nav button.on { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text); }
+  .nav hr { border: 0; border-top: 1px solid var(--bdr-2); margin: 6px 4px; }
+  .ic { padding: 10px 14px; overflow: auto; display: none; }
+  .ic.on { display: block; }
+  .kart { border: 1px solid var(--bdr-2); border-radius: 10px; background: var(--yuzey-kart); margin-bottom: 10px; }
+  .kart h3 { margin: 0; padding: 8px 12px 4px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+  .sat { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 36px; padding: 4px 12px; border-top: 1px solid var(--bdr-2); }
+  .kart h3 + .sat { border-top: 0; }
+  .sat .e { font-size: 13px; } .sat .a { font-size: 11.5px; color: var(--muted); }
+  .btn { height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border: 1px solid var(--bdr-2); border-radius: 7px; font-size: 12px; white-space: nowrap; }
+  .sw { width: 32px; height: 18px; border-radius: 9px; background: #3a3a3a; position: relative; flex-shrink: 0; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+  .sw.on { background: var(--accent); } .sw.on::after { left: 16px; }
+  kbd { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; padding: 1px 7px; border: 1px solid var(--bdr-2); border-radius: 6px; margin-right: 4px; }
+  .iki { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .temalar { display: flex; gap: 6px; padding: 6px 12px 10px; flex-wrap: wrap; }
+  .tm { width: 86px; height: 52px; border: 1px solid var(--bdr-2); border-radius: 8px; display: grid; place-items: end start; padding: 5px 7px; font-size: 11px; }
+  .tm.on { border-color: var(--accent); }
+  .hak { display: flex; gap: 14px; align-items: center; padding: 12px; }
+  .logo { width: 52px; height: 52px; border-radius: 12px; background: #92400e; display: grid; place-items: center; }
+  .link { color: var(--accent-lt); }
+</style>
+</head>
+<body>
+<div class="not"><b>Tek Ayarlar sayfası.</b> Üstteki Hakkında simgesi kalkar; Hakkında Ayarlar'ın son bölümü olur. Sol dar bölüm listesi (Everything'in ayar penceresi gibi), sağda sıkı kartlar: satır 36 px (şimdi ~60 px), açıklamalar tek satır, bölüm başlıkları küçük harf-üstü. İçerik ortalanmış dar sütun yerine tüm genişliği kullanır; geniş bölümler (İndeksleme) iki sütun.</div>
+
+<div class="pen" id="p1">
+  <div class="ust"><span class="geri">←</span><b>Ayarlar</b></div>
+  <div class="gov">
+    <div class="nav" id="nav">
+      <button class="on" data-s="genel">Genel</button><button data-s="gorunum">Görünüm</button><button data-s="indeks">İndeksleme</button><button data-s="arama">Arama</button><hr><button data-s="hak">Hakkında</button>
+    </div>
+    <div>
+      <div class="ic on" id="genel">
+        <div class="kart"><h3>Uygulama</h3>
+          <div class="sat"><div><div class="e">Dil</div></div><span class="btn">Türkçe ▾</span></div>
+          <div class="sat"><div><div class="e">Girişte başlat</div><div class="a">Oturum açılınca arka planda çalışır</div></div><span class="sw"></span></div>
+          <div class="sat"><div><div class="e">Pencereyi kapatınca tepsiye küçül</div><div class="a">İndeks güncel kalır</div></div><span class="sw on"></span></div>
+        </div>
+        <div class="kart"><h3>Kısayol</h3>
+          <div class="sat"><div><div class="e">Genel kısayol</div><div class="a">Her yerden arama penceresini açar</div></div><span><kbd>Shift</kbd><kbd>F</kbd><span class="btn">Değiştir</span></span></div>
+          <div class="sat" style="min-height:26px"><span style="color:#f59e0b;font-size:12px">Bu kısayol başka bir program tarafından kullanılıyor. Başka bir kısayol seçin.</span></div>
+        </div>
+        <div class="kart"><h3>Gizlilik</h3><div class="sat"><div class="a" style="font-size:12px">Yalnız ad, boyut ve tarih tutulur; dosya içeriği okunmaz. İndeks bu bilgisayardan çıkmaz.</div></div></div>
+      </div>
+      <div class="ic" id="gorunum">
+        <div class="kart"><h3>Tema</h3><div class="temalar"><span class="tm on" style="background:#111">Koyu</span><span class="tm" style="background:#f4f4f5;color:#111">Açık</span><span class="tm" style="background:#10201a">Orman</span><span class="tm" style="background:#10202a">Okyanus</span><span class="tm" style="background:#2a1a10">Gün batımı</span><span class="tm" style="background:#1e1530">Mor</span></div>
+          <div class="sat"><div class="e">Sistemi izle</div><span class="sw"></span></div></div>
+      </div>
+      <div class="ic" id="indeks">
+        <div class="iki">
+          <div class="kart"><h3>Sürücüler</h3>
+            <div class="sat"><div><div class="e">C:\ Sistem</div><div class="a">NTFS · 3,63 M öğe</div></div><span class="sw on"></span></div>
+            <div class="sat"><div><div class="e">D:\ Veri</div><div class="a">NTFS · 108 B öğe</div></div><span class="sw on"></span></div>
+            <div class="sat"><div><div class="e">T:\ Ağ</div><div class="a">Ağ sürücüsü</div></div><span class="sw"></span></div>
+            <div class="sat"><div class="e">Ek klasör</div><span><span class="btn" style="width:150px;color:var(--muted)">yol…</span> <span class="btn">Ekle</span></span></div></div>
+          <div class="kart"><h3>Kapsam</h3>
+            <div class="sat"><div><div class="e">Gizli ve sistem dosyaları</div></div><span class="sw on"></span></div>
+            <div class="sat"><div><div class="e">Hariç tutulanlar</div><div class="a">Her satıra bir ad ya da yol</div></div><span class="btn">Düzenle</span></div>
+            <div class="sat"><div><div class="e">İndeksi yeniden kur</div><div class="a">3.745.998 öğe · 126 MB</div></div><span class="btn">Yeniden kur</span></div></div>
+        </div>
+      </div>
+      <div class="ic" id="arama">
+        <div class="kart"><h3>Varsayılanlar</h3>
+          <div class="sat"><div class="e">Büyük/küçük harf duyarlı</div><span class="sw"></span></div>
+          <div class="sat"><div><div class="e">Yolda ara</div><div class="a">Klasör adı eşleşince içindekiler de gelsin</div></div><span class="sw on"></span></div>
+        </div>
+        <div class="kart"><h3>Geçmiş</h3><div class="sat"><div><div class="e">Son aramalar ve kayıtlı aramalar</div><div class="a">12 kayıt</div></div><span class="btn">Temizle</span></div></div>
+      </div>
+      <div class="ic" id="hak">
+        <div class="kart"><div class="hak"><span class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><div><div style="font-size:16px;font-weight:700">tAra <span style="font-weight:400;color:var(--muted)">0.1.3</span></div><div class="a">Dosya ve klasör adlarını anında arayan, indeksli arama aracı. Her şey bu cihazda çalışır.</div></div><span style="margin-left:auto" class="btn">Güncellemeleri denetle</span></div>
+          <div class="sat"><div class="e">Kaynak kodu</div><span class="link">github.com/tarusatolye/tAra</span></div>
+          <div class="sat"><div class="e">Kullanım sözleşmesi</div><span class="link">Aç</span></div>
+          <div class="sat"><div class="e">Lisans</div><span>MIT</span></div></div>
+        <div class="kart"><h3>Üçüncü taraf yazılımlar</h3>
+          <div class="sat"><span>Tauri</span><span class="a">Apache-2.0 / MIT</span></div><div class="sat"><span>React</span><span class="a">MIT</span></div><div class="sat"><span>walkdir · regex · rayon</span><span class="a">MIT / Apache-2.0</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="not">Ayar dosyası yolu ve indeks boyutu «Hakkında» altında bilgi satırı olarak kalır. Arama ekranında yalnız bir <b>Ayarlar</b> simgesi kalır (Hakkında simgesi kalkar).</div>
+<script>
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".ic").forEach(x => x.classList.toggle("on", x.id === b.dataset.s));
+});
+</script>
+</body>
+</html>

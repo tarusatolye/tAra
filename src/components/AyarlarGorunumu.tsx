@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
+import { Info, Monitor, Palette, Search, Settings } from "lucide-react";
 import { suruculer, yenidenTara, kisayolAta, kisayolHata, uygBilgi, urlAc } from "../api/tauri";
 import { t } from "../i18n";
 import type { Ayar, Dil, Surucu, UygBilgi } from "../types/app";
 import {
-  Anahtar, AyarBolumu, AyarlarSayfasi, AyarSatiri, Dugme, GenelBolumu, HakkindaSayfasi, TemaBolumu, type OzelSekme
+  Anahtar, AyarBolumu, AyarSatiri, Dugme, HakkindaBolumu, Secim, TemaBolumu
 } from "./ayarlar";
 import { KisayolKutusu } from "./KisayolKutusu";
 import { Logo } from "./Logo";
@@ -22,12 +23,15 @@ export const UCUNCU_TARAF = [
   { ad: "windows-rs (Rust)", lisans: "MIT / Apache-2.0", url: "https://github.com/microsoft/windows-rs" }
 ];
 
-interface Props { ayar: Ayar; kaydet: (a: Ayar) => void; yenile: () => void; sayfa: "ayarlar" | "hakkinda" }
+interface Props { ayar: Ayar; kaydet: (a: Ayar) => void; yenile: () => void }
+
+type Bolum = "genel" | "gorunum" | "indeks" | "arama" | "hakkinda";
 
 const turEtiket = (s: Surucu, dil: Dil) =>
   s.tur === "ag" ? (dil === "en" ? "Network" : "Ağ") : s.tur === "cikarilabilir" ? (dil === "en" ? "Removable" : "Çıkarılabilir") : s.dosya_sistemi || (dil === "en" ? "Fixed" : "Sabit");
 
-export const AyarlarGorunumu: React.FC<Props> = ({ ayar, kaydet, yenile, sayfa }) => {
+export const AyarlarGorunumu: React.FC<Props> = ({ ayar, kaydet, yenile }) => {
+  const [bolum, setBolum] = useState<Bolum>("genel");
   const dil = ayar.language;
   const [liste, setListe] = useState<Surucu[]>([]);
   const [bilgi, setBilgi] = useState<UygBilgi | null>(null);
@@ -45,10 +49,9 @@ export const AyarlarGorunumu: React.FC<Props> = ({ ayar, kaydet, yenile, sayfa }
   };
   const ekKlasorler = ayar.koklerAyarli ? ayar.kokler.filter((k) => !liste.some((s) => s.yol.toLowerCase() === k.yol.toLowerCase())) : [];
 
-  const indeks: OzelSekme = {
-    id: "indeks", tur: "ekranlar", ad: t(dil, "tabIndeks"),
+  const indeks = {
     icerik: (
-      <>
+      <div className="ayar-iki">
         <AyarBolumu baslik={t(dil, "suruculer")} aciklama={t(dil, "surucuAciklama")}>
           {liste.map((s) => (
             <AyarSatiri key={s.yol} etiket={`${s.yol}  ${s.ad}`.trim()} aciklama={turEtiket(s, dil)}>
@@ -84,12 +87,11 @@ export const AyarlarGorunumu: React.FC<Props> = ({ ayar, kaydet, yenile, sayfa }
           </AyarSatiri>
           {bilgi && <AyarSatiri etiket={t(dil, "indeksDosyasi")} deger={`${(bilgi.indeksBoyutu / 1048576).toFixed(0)} MB`} />}
         </AyarBolumu>
-      </>
+      </div>
     )
   };
 
-  const arama: OzelSekme = {
-    id: "arama", tur: "gelismis", ad: t(dil, "tabArama"),
+  const arama = {
     icerik: (
       <AyarBolumu>
         <AyarSatiri etiket={t(dil, "varBuyukKucuk")}>
@@ -98,44 +100,66 @@ export const AyarlarGorunumu: React.FC<Props> = ({ ayar, kaydet, yenile, sayfa }
         <AyarSatiri etiket={t(dil, "varYolda")} aciklama={t(dil, "varYoldaAciklama")}>
           <Anahtar acik={ayar.yoldaVarsayilan} onDegis={(v) => kaydet({ ...ayar, yoldaVarsayilan: v })} etiket={t(dil, "varYolda")} />
         </AyarSatiri>
+        <AyarSatiri etiket={t(dil, "gecmisAyar")} aciklama={`${ayar.gecmis.length + ayar.kayitli.length} ${t(dil, "gecmisKayit")}`}>
+          <Dugme disabled={ayar.gecmis.length + ayar.kayitli.length === 0} onClick={() => kaydet({ ...ayar, gecmis: [], kayitli: [] })}>{t(dil, "temizle")}</Dugme>
+        </AyarSatiri>
       </AyarBolumu>
     )
   };
 
-  if (sayfa === "hakkinda") {
-    return (
-      <HakkindaSayfasi
+  const genel = (
+    <>
+      <AyarBolumu baslik={t(dil, "bolUygulama")}>
+        <AyarSatiri etiket={t(dil, "dilEtiket")}>
+          <Secim deger={dil} onDegis={(v) => kaydet({ ...ayar, language: v === "en" ? "en" : "tr" })} etiket={t(dil, "dilEtiket")} secenekler={[{ value: "tr", label: "Türkçe" }, { value: "en", label: "English" }]} />
+        </AyarSatiri>
+        <AyarSatiri etiket={t(dil, "girisBaslat")} aciklama={t(dil, "girisBaslatAciklama")}>
+          <Anahtar acik={ayar.startAtLogin} onDegis={(v) => kaydet({ ...ayar, startAtLogin: v })} etiket={t(dil, "girisBaslat")} />
+        </AyarSatiri>
+        <AyarSatiri etiket={t(dil, "kapatinca")} aciklama={t(dil, "kapatincaAciklama")}>
+          <Anahtar acik={ayar.kapatincaTepsi} onDegis={(v) => kaydet({ ...ayar, kapatincaTepsi: v })} etiket={t(dil, "kapatinca")} />
+        </AyarSatiri>
+      </AyarBolumu>
+      <AyarBolumu baslik={t(dil, "bolKisayol")}>
+        <AyarSatiri etiket={t(dil, "kisayol")} aciklama={t(dil, "kisayolAciklama")}>
+          <KisayolKutusu dil={dil} deger={ayar.kisayol} baslangicHata={kisHata} onDegis={async (k) => { await kisayolAta(k); yenile(); }} />
+        </AyarSatiri>
+      </AyarBolumu>
+      <AyarBolumu baslik={t(dil, "gizlilik")}>
+        <div className="ayar-metin">{t(dil, "gizlilikMetin")}</div>
+        {bilgi && <AyarSatiri etiket={t(dil, "ayarDosyasiEtiket")} deger={<span className="tarus-ayar-mono">{bilgi.ayarDosyasi}</span>} />}
+      </AyarBolumu>
+    </>
+  );
+
+  const bolumler: Array<{ id: Bolum; ad: string; simge: typeof Info; icerik: React.ReactNode }> = [
+    { id: "genel", ad: t(dil, "tabGenel"), simge: Settings, icerik: genel },
+    { id: "gorunum", ad: t(dil, "tabGorunum"), simge: Palette, icerik: <TemaBolumu dil={dil} tema={ayar.theme} onDegis={(th) => kaydet({ ...ayar, theme: th })} /> },
+    { id: "indeks", ad: t(dil, "tabIndeks"), simge: Monitor, icerik: indeks.icerik },
+    { id: "arama", ad: t(dil, "tabArama"), simge: Search, icerik: arama.icerik },
+    { id: "hakkinda", ad: t(dil, "menuHakkinda"), simge: Info, icerik: (
+      <HakkindaBolumu
         dil={dil} uygulama={t(dil, "appTitle")} simge={<Logo />} surum={bilgi?.version ?? __APP_VERSION__}
         aciklama={t(dil, "aboutDesc")} depoUrl={REPO} sozlesmeUrl={`${REPO}/blob/main/KULLANIM-SOZLESMESI.md`}
         ucuncuTaraf={UCUNCU_TARAF} onBaglanti={(u) => void urlAc(u)}
       />
-    );
-  }
+    ) }
+  ];
+  const aktif = bolumler.find((b) => b.id === bolum) ?? bolumler[0];
+
   return (
-    <AyarlarSayfasi
-      dil={dil}
-      tema={<TemaBolumu dil={dil} tema={ayar.theme} onDegis={(th) => kaydet({ ...ayar, theme: th })} />}
-      genel={
-        <GenelBolumu
-          dil={dil}
-          onDil={(l) => kaydet({ ...ayar, language: l })}
-          giristeBaslat={ayar.startAtLogin}
-          onGiristeBaslat={(v) => kaydet({ ...ayar, startAtLogin: v })}
-          ayarDosyasi={bilgi?.ayarDosyasi}
-          ek={
-            <>
-              <AyarSatiri etiket={t(dil, "kisayol")} aciklama={t(dil, "kisayolAciklama")}>
-                <KisayolKutusu dil={dil} deger={ayar.kisayol} baslangicHata={kisHata} onDegis={async (k) => { await kisayolAta(k); yenile(); }} />
-              </AyarSatiri>
-              <AyarSatiri etiket={t(dil, "kapatinca")} aciklama={t(dil, "kapatincaAciklama")}>
-                <Anahtar acik={ayar.kapatincaTepsi} onDegis={(v) => kaydet({ ...ayar, kapatincaTepsi: v })} etiket={t(dil, "kapatinca")} />
-              </AyarSatiri>
-              <AyarSatiri etiket={t(dil, "gizlilik")} aciklama={t(dil, "gizlilikMetin")} />
-            </>
-          }
-        />
-      }
-      ozel={[indeks, arama]}
-    />
+    <div className="ayar-duzen">
+      <nav className="ayar-nav" role="tablist" aria-label={t(dil, "menuAyarlar")}>
+        {bolumler.map((b) => (
+          <React.Fragment key={b.id}>
+            {b.id === "hakkinda" && <hr />}
+            <button type="button" role="tab" aria-selected={b.id === bolum} className={b.id === bolum ? "is-aktif" : ""} onClick={() => setBolum(b.id)}>
+              <b.simge size={15} aria-hidden="true" /><span>{b.ad}</span>
+            </button>
+          </React.Fragment>
+        ))}
+      </nav>
+      <div className="ayar-icerik" role="tabpanel">{aktif.icerik}</div>
+    </div>
   );
 };

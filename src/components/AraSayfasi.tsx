@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { File, Folder, Info, Search, SearchX, Settings, Star, X } from "lucide-react";
+import { File, Folder, Search, SearchX, Settings, Star, X } from "lucide-react";
 import { ara, copeAt, disaSurukle, dosyaAc, klasordeGoster, pencereGizle, suruculer } from "../api/tauri";
 import { t, type Anahtar } from "../i18n";
 import type { Ayar, Kayitli, Sonuc, Sorgu, Sutunlar, Surucu } from "../types/app";
@@ -82,10 +82,10 @@ type Menu = { x: number; y: number; tur: "satir" | "sutun" };
 
 interface Props {
   ayar: Ayar; odak: number; indeksleniyor: boolean; toplamOge: number;
-  onAyarlar: () => void; onHakkinda: () => void; kaydet: (a: Ayar) => void;
+  onAyarlar: () => void; kaydet: (a: Ayar) => void;
 }
 
-export const AraSayfasi: React.FC<Props> = ({ ayar, odak, indeksleniyor, toplamOge, onAyarlar, onHakkinda, kaydet }) => {
+export const AraSayfasi: React.FC<Props> = ({ ayar, odak, indeksleniyor, toplamOge, onAyarlar, kaydet }) => {
   const dil = ayar.language;
   const [metin, setMetin] = useState("");
   const [harf, setHarf] = useState(ayar.buyukKucukVarsayilan);
@@ -349,7 +349,6 @@ export const AraSayfasi: React.FC<Props> = ({ ayar, odak, indeksleniyor, toplamO
           )}
         </div>
         <SimgeDugmesi simge={Settings} etiket={t(dil, "menuAyarlar")} onClick={onAyarlar} />
-        <SimgeDugmesi simge={Info} etiket={t(dil, "menuHakkinda")} onClick={onHakkinda} />
       </div>
       <div className="ara-suzgec">
         {chip(harf, setHarf, "Aa", t(dil, "chipHarf"))}
