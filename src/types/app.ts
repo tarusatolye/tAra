@@ -6,6 +6,7 @@ export interface Ayar {
   language: Dil;
   theme: string;
   startAtLogin: boolean;
+  girisIlk?: boolean;
   kapatincaTepsi: boolean;
   kisayol: string;
   koklerAyarli: boolean;

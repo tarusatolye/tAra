@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>tAra · Hizmet mimarisi taslağı</title>
+<style>body{font:15px/1.55 system-ui;max-width:760px;margin:32px auto;padding:0 16px;color:#1c1917}h1{font-size:20px}h2{font-size:16px;margin-top:24px}.k{border:1px solid #d6d3d1;border-radius:8px;padding:12px 14px;margin:8px 0}code{background:#f5f5f4;padding:1px 5px;border-radius:4px}</style>
+<h1>tAra: arka plan hizmeti ile Everything benzeri indeksleme (taslak, onay bekliyor)</h1>
+<div class="k"><b>Arayüz (yetkisiz)</b> ⇄ <code>\.\pipe\tara-hizmet-&lt;kullanıcı SID&gt;</code> (yalnız o kullanıcıya açık, ağa kapalı) ⇄ <b>tAra Hizmeti (SYSTEM)</b> ⇄ NTFS MFT + USN günlüğü</div>
+<h2>Akış</h2>
+<ol><li><b>Açılış:</b> arayüz kayıtlı indeksi yükler, arama ilk saniyeden çalışır (bu sürümde zaten yapıldı).</li>
+<li><b>Hizmet:</b> ilk kurulumda MFT'yi okuyup indeksi kurar; sonra yalnız USN günlüğünden değişiklikleri uygular. Günlük kimliği/sıra no geçersizse (günlük silinmiş/taşmış) tam MFT taraması yapar.</li>
+<li><b>Kanal:</b> hizmet yalnız ad, boyut, tarih indeksini named pipe ile sunar; pipe DACL'i sadece oturum açan kullanıcının SID'ine izin verir, uzak istemciler reddedilir.</li>
+<li><b>Kurulum:</b> NSIS kurucusu hizmeti kurar ve başlatır; kaldırıcı siler. Hizmet yoksa uygulama bugünkü yürüme + izleme kipine döner.</li></ol>
+<h2>Karar bekleyenler</h2>
+<ul><li>Hizmet kullanıcı başına mı, makine başına tek mi (öneri: tek, pipe kullanıcıya özel).</li><li>macOS'ta hizmet yok: FSEvents + kayıtlı indeks.</li><li>Ek iş: yaklaşık 1 hafta; MFT okuyucu bugün 125 sn sürüyor, hızlandırılmadan hizmette anlamı az.</li></ul>

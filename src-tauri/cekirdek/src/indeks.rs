@@ -377,6 +377,11 @@ impl Indeks {
 /// Ağaç taramasını iş parçacıklarına bölen hızlı yol (ilk tarama için).
 impl Indeks {
     /// `kopya`nın (0. kayıt yer tutucu) içeriğini `ata` altına ekler; çocuk her zaman ebeveynden sonra kalır.
+    /// Ayrı taranmış bir kök alt ağacını verilen kök kaydının altına ekler.
+    pub fn birlestir_kok(&mut self, kopya: Indeks, ata: u32) {
+        self.birlestir(kopya, ata);
+    }
+
     fn birlestir(&mut self, kopya: Indeks, ata: u32) {
         let (ad_oft, kat_oft) = (self.adlar.len() as u32, self.katli.len() as u32);
         let taban = self.ents.len() as u32;
@@ -395,6 +400,44 @@ impl Indeks {
                 self.klasorler.insert(k, esle(v));
             }
         }
+    }
+
+    /// Açılışta hızlı güncelleme için: değişme zamanı kayıttakinden farklı olan klasörler (paralel `stat`).
+    /// Dönen: (kayıt no, yol, diskteki değişme zamanı). Okuma kilidiyle çağrılabilir.
+    pub fn degisen_klasorler(&self, kokler: &[PathBuf]) -> Vec<(u32, PathBuf, u32)> {
+        use rayon::prelude::*;
+        let canli_kok = |y: &str| kokler.iter().any(|k| y.to_lowercase().starts_with(&k.to_string_lossy().to_lowercase()) && k.exists());
+        let adaylar: Vec<u32> = (0..self.ents.len() as u32)
+            .filter(|&i| {
+                let e = &self.ents[i as usize];
+                e.klasor() && !e.olu() && e.ata != YOK
+            })
+            .collect();
+        adaylar
+            .par_iter()
+            .filter_map(|&i| {
+                let yol = self.yol(i as usize);
+                let md = fs::metadata(&yol).ok()?;
+                let s = saniye(&md);
+                if s != self.ents[i as usize].tarih && canli_kok(&yol) {
+                    Some((i, PathBuf::from(yol), s))
+                } else {
+                    None
+                }
+            })
+            .collect()
+    }
+
+    /// Değişen klasörleri yeniden okur ve kayıtlı değişme zamanlarını günceller; değişen öğe sayısını döndürür.
+    pub fn degisenleri_uygula(&mut self, liste: &[(u32, PathBuf, u32)], haric: &Haric) -> usize {
+        let yollar: Vec<PathBuf> = liste.iter().map(|(_, y, _)| y.clone()).collect();
+        let n = self.klasor_yenile(&yollar, haric);
+        for (i, _, s) in liste {
+            if let Some(e) = self.ents.get_mut(*i as usize) {
+                e.tarih = *s;
+            }
+        }
+        n
     }
 
     pub fn alt_agac_paralel(&mut self, klasor: &Path, ata: u32, haric: &Haric, sayac: &AtomicU64, iptal: &AtomicBool) {

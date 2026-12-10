@@ -21,12 +21,19 @@ struct KokAyar {
     acik: bool,
 }
 
+fn yanlis() -> bool {
+    false
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase", default)]
 struct Ayar {
     language: String,
     theme: String,
     start_at_login: bool,
+    /// Girişte başlat varsayılanı bir kez açıldı mı (sonra kullanıcının seçimine saygı gösterilir).
+    #[serde(default = "yanlis")]
+    giris_ilk: bool,
     kapatinca_tepsi: bool,
     kisayol: String,
     /// Kullanıcı sürücü seçimine dokunmadıysa tüm sabit sürücüler indekslenir.
@@ -49,7 +56,8 @@ impl Default for Ayar {
         Ayar {
             language: "tr".into(),
             theme: "system".into(),
-            start_at_login: false,
+            start_at_login: true,
+            giris_ilk: true,
             kapatinca_tepsi: true,
             kisayol: "Shift+F".into(),
             kokler_ayarli: false,
@@ -189,6 +197,43 @@ fn yeniden_tara_baslat(app: &AppHandle) {
             durum_gonder(&app);
             break;
         }
+    });
+}
+
+/// Açılışta kayıtlı indeks varsa tam tarama yerine yalnız değişen klasörleri yeniler (arama ilk saniyeden çalışır).
+fn acilis_guncelle(app: &AppHandle) {
+    let u = app.state::<Uyg>();
+    if u.indeks.read().map(|i| i.say() < 1000).unwrap_or(true) {
+        yeniden_tara_baslat(app);
+        return;
+    }
+    if u.durum.taraniyor.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let u = app.state::<Uyg>();
+        let t0 = std::time::Instant::now();
+        let ayar = u.ayar.lock().unwrap().clone();
+        let kokler = etkin_kokler(&ayar);
+        let haric = Haric::yeni(&ayar.haric, ayar.gizli_dahil);
+        let liste = u.indeks.read().map(|i| i.degisen_klasorler(&kokler)).unwrap_or_default();
+        let n = liste.len();
+        if n > 0 {
+            if let Ok(mut g) = u.indeks.write() {
+                g.degisenleri_uygula(&liste, &haric);
+                g.gerekirse_sikistir();
+            }
+            let _ = u.indeks.read().map(|i| i.kaydet(&u.indeks_yolu()));
+        }
+        if std::env::var("TARA_HATA").is_ok() {
+            eprintln!("açılış güncellemesi: {} klasör değişmiş, {:.1} sn", n, t0.elapsed().as_secs_f64());
+        }
+        if let Ok(iz) = izle(u.indeks.clone(), kokler, haric, Arc::new(AtomicU64::new(0))) {
+            *u.izleyici.lock().unwrap() = Some(iz);
+        }
+        u.durum.taraniyor.store(false, Ordering::SeqCst);
+        durum_gonder(&app);
     });
 }
 
@@ -396,6 +441,11 @@ pub fn run() {
                 ayar.haric = varsayilan_haric();
                 ayar.gizli_dahil = true;
             }
+            let giris_gecis = !ayar.giris_ilk;
+            if giris_gecis {
+                ayar.start_at_login = true;
+                ayar.giris_ilk = true;
+            }
             if ayar.kisayol == "Alt+F" {
                 ayar.kisayol = "Shift+F".into(); // 0.1.0 varsayılanı
             }
@@ -417,6 +467,17 @@ pub fn run() {
                 kisayol_hata: Mutex::new(String::new()),
             });
             let handle = app.handle().clone();
+            // Girişte başlat: ayar açıksa kaydı her açılışta yeniden yaz (güncelleme/yeniden kurulum silebilir).
+            {
+                let u = handle.state::<Uyg>();
+                let a = u.ayar.lock().unwrap().clone();
+                if a.start_at_login {
+                    let _ = handle.autolaunch().enable();
+                }
+                if giris_gecis {
+                    u.ayar_kaydet(&a);
+                }
+            }
             // Küçük ekranda pencere ekrana sığsın (varsayılan 1280×760).
             if let Some(w) = handle.get_webview_window("main") {
                 if let (Ok(Some(m)), Ok(b)) = (w.current_monitor(), w.outer_size()) {
@@ -483,7 +544,7 @@ pub fn run() {
             if !gizli_basla {
                 goster(&handle);
             }
-            yeniden_tara_baslat(&handle);
+            acilis_guncelle(&handle);
 
             // Değişen indeksi 10 dakikada bir diske yaz.
             let h2 = handle.clone();

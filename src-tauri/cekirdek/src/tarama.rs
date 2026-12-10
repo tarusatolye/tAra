@@ -98,11 +98,15 @@ pub fn tara(kokler: &[PathBuf], haric: &Haric, sayac: &AtomicU64, iptal: &Atomic
 /// `hizli`: Windows'ta NTFS tablosunu doğrudan okumayı dener (yönetici yetkisi gerekir), olmazsa yürür.
 pub fn tara_secenekli(kokler: &[PathBuf], haric: &Haric, sayac: &AtomicU64, iptal: &AtomicBool, hizli: bool) -> Indeks {
     let mut ind = Indeks::default();
+    #[cfg(windows)]
+    let mut kalan: Vec<&PathBuf> = Vec::new();
+    #[cfg(not(windows))]
+    let kalan: Vec<&PathBuf> = kokler.iter().collect();
+    #[cfg(windows)]
     for k in kokler {
         if !Path::new(k).exists() {
             continue;
         }
-        #[cfg(windows)]
         if hizli && k.to_string_lossy().trim_end_matches('\\').len() == 2 {
             match crate::mft::mft_ekle(&mut ind, k, haric, sayac, iptal) {
                 Ok(()) => continue,
@@ -113,8 +117,25 @@ pub fn tara_secenekli(kokler: &[PathBuf], haric: &Haric, sayac: &AtomicU64, ipta
                 }
             }
         }
+        kalan.push(k);
+    }
+    #[cfg(not(windows))]
+    let _ = hizli;
+    // Sürücüler aynı anda taranır: toplam süre en yavaş sürücüyle sınırlıdır (toplamı değil).
+    use rayon::prelude::*;
+    let parcalar: Vec<(&PathBuf, Indeks)> = kalan
+        .par_iter()
+        .filter(|k| Path::new(k).exists())
+        .map(|k| {
+            let mut alt = Indeks::default();
+            alt.ekle("", crate::indeks::YOK, 0, 0, true);
+            alt.alt_agac_paralel(k, 0, haric, sayac, iptal);
+            (*k, alt)
+        })
+        .collect();
+    for (k, alt) in parcalar {
         let i = ind.kok_ekle(k);
-        ind.alt_agac_paralel(k, i, haric, sayac, iptal);
+        ind.birlestir_kok(alt, i);
     }
     ind
 }
