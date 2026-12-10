@@ -192,6 +192,32 @@ fn yeniden_tara_baslat(app: &AppHandle) {
     });
 }
 
+/// Windows görev çubuğu açık temada mı (SystemUsesLightTheme).
+#[cfg(windows)]
+fn gorev_cubugu_acik() -> bool {
+    use std::os::windows::process::CommandExt;
+    std::process::Command::new("reg")
+        .args(["query", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "/v", "SystemUsesLightTheme"])
+        .creation_flags(0x0800_0000)
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).contains("0x1"))
+        .unwrap_or(false)
+}
+
+/// Tepsi simgesi: arka plansız mercek. Windows'ta görev çubuğu temasına göre beyaz/koyu, macOS'ta şablon (sistem renklendirir).
+fn tepsi_ikonu(acik_tema: bool) -> Option<tauri::image::Image<'static>> {
+    #[cfg(target_os = "macos")]
+    {
+        let _ = acik_tema;
+        tauri::image::Image::from_bytes(include_bytes!("../icons/tray-template.png")).ok()
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let b: &[u8] = if acik_tema { include_bytes!("../icons/tray-dark.png") } else { include_bytes!("../icons/tray-white.png") };
+        tauri::image::Image::from_bytes(b).ok()
+    }
+}
+
 fn goster(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.show();
@@ -409,7 +435,7 @@ pub fn run() {
             let ac = MenuItem::with_id(app, "ac", if tr { "Aç" } else { "Open" }, true, None::<&str>)?;
             let cik = MenuItem::with_id(app, "cik", if tr { "Çık" } else { "Quit" }, true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&ac, &cik])?;
-            let mut tray = TrayIconBuilder::new()
+            let mut tray = TrayIconBuilder::with_id("main")
                 .tooltip("tAra")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
@@ -423,10 +449,36 @@ pub fn run() {
                         goster(t.app_handle());
                     }
                 });
-            if let Some(ic) = app.default_window_icon() {
-                tray = tray.icon(ic.clone());
+            #[cfg(windows)]
+            let acik_baslangic = gorev_cubugu_acik();
+            #[cfg(not(windows))]
+            let acik_baslangic = false;
+            if let Some(ic) = tepsi_ikonu(acik_baslangic).or_else(|| app.default_window_icon().cloned()) {
+                tray = tray.icon(ic);
+            }
+            #[cfg(target_os = "macos")]
+            {
+                tray = tray.icon_as_template(true);
             }
             tray.build(app)?;
+            // Windows: görev çubuğu teması değişince simgeyi yenile.
+            #[cfg(windows)]
+            {
+                let h3 = handle.clone();
+                std::thread::spawn(move || {
+                    let mut son = acik_baslangic;
+                    loop {
+                        std::thread::sleep(Duration::from_secs(5));
+                        let simdi = gorev_cubugu_acik();
+                        if simdi != son {
+                            son = simdi;
+                            if let (Some(t), Some(ic)) = (h3.tray_by_id("main"), tepsi_ikonu(simdi)) {
+                                let _ = t.set_icon(Some(ic));
+                            }
+                        }
+                    }
+                });
+            }
 
             if !gizli_basla {
                 goster(&handle);
