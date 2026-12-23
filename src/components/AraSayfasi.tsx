@@ -81,11 +81,11 @@ const Sec: React.FC<{ deger: string; onDegis: (v: string) => void; etiket: strin
 type Menu = { x: number; y: number; tur: "satir" | "sutun" };
 
 interface Props {
-  ayar: Ayar; odak: number; indeksleniyor: boolean; toplamOge: number;
+  ayar: Ayar; odak: number; disMetin: string; onDisMetin: () => void; indeksleniyor: boolean; toplamOge: number;
   onAyarlar: () => void; kaydet: (a: Ayar) => void;
 }
 
-export const AraSayfasi: React.FC<Props> = ({ ayar, odak, indeksleniyor, toplamOge, onAyarlar, kaydet }) => {
+export const AraSayfasi: React.FC<Props> = ({ ayar, odak, disMetin, onDisMetin, indeksleniyor, toplamOge, onAyarlar, kaydet }) => {
   const dil = ayar.language;
   const [metin, setMetin] = useState("");
   const [harf, setHarf] = useState(ayar.buyukKucukVarsayilan);
@@ -122,6 +122,7 @@ export const AraSayfasi: React.FC<Props> = ({ ayar, odak, indeksleniyor, toplamO
   const surukle = useRef<{ x: number; y: number; i: number } | null>(null);
 
   useEffect(() => { void suruculer().then((l) => setListe(l.filter((s) => s.acik))); }, [ayar.kokler, ayar.koklerAyarli]);
+  useEffect(() => { if (disMetin) { setMetin(disMetin); onDisMetin(); } }, [disMetin]);
   useEffect(() => { girdi.current?.focus(); girdi.current?.select(); }, [odak]);
   useEffect(() => {
     const el = kutu.current;

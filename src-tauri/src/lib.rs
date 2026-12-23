@@ -1,4 +1,7 @@
 //! tAra: Tauri kabuğu. İndeks/arama mantığı `tara-cekirdek` kutusundadır.
+#[cfg(windows)]
+mod boru;
+
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -264,11 +267,16 @@ fn tepsi_ikonu(acik_tema: bool) -> Option<tauri::image::Image<'static>> {
 }
 
 fn goster(app: &AppHandle) {
+    goster_ile(app, "");
+}
+
+/// Pencereyi öne getirir; metin doluysa arama kutusuna yazar, boşsa kutudaki aramaya dokunmaz.
+fn goster_ile(app: &AppHandle, metin: &str) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.show();
         let _ = w.unminimize();
         let _ = w.set_focus();
-        let _ = app.emit("odak-ara", ());
+        let _ = app.emit("odak-ara", metin);
     }
 }
 
@@ -545,6 +553,8 @@ pub fn run() {
                 goster(&handle);
             }
             acilis_guncelle(&handle);
+            #[cfg(windows)]
+            boru::baslat(handle.clone());
 
             // Değişen indeksi 10 dakikada bir diske yaz.
             let h2 = handle.clone();

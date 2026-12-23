@@ -1,6 +1,7 @@
 //! tAra çekirdeği: arayüzden bağımsız indeks, tarama, arama ve izleme.
 pub mod indeks;
 pub mod izle;
+pub mod kanal;
 pub mod katla;
 #[cfg(windows)]
 pub mod mft;

@@ -67,6 +67,7 @@ Windows'ta Rust GNU araç zinciri Türkçe karakterli yolda derleyemez; derlemey
 ### ◢ Notlar ve sınırlar
 
 - Yalnız dosya ve klasör adı, boyut ve tarih indekslenir; dosya içeriği okunmaz.
+- Windows'ta aynı kullanıcının öteki programları indekste arama yapabilir ([yerel sorgu kanalı](docs/yerel-sorgu-kanali.md)). Kanal ağa açılmaz ve dosya değiştirmez.
 - İndeks ve ayarlar yalnız bu bilgisayarda saklanır.
 - Varsayılan kısayol `Shift+F` başka uygulamalarla çakışabilir; Ayarlar'dan değiştirilir.
 

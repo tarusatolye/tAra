@@ -17,6 +17,7 @@ export const App: React.FC = () => {
   const [sayfa, setSayfa] = useState<string>("ara");
   const [durum, setDurum] = useState<Durum>({ taraniyor: false, sayi: 0, toplam: 0 });
   const [odak, setOdak] = useState(0);
+  const [disMetin, setDisMetin] = useState("");
 
   const yenile = () => void getAyar().then(setAyarDurum);
   const kaydet = (a: Ayar) => { setAyarDurum(a); void setAyar(a).then(setAyarDurum); };
@@ -25,7 +26,7 @@ export const App: React.FC = () => {
     yenile();
     void durumOku().then(setDurum);
     const u1 = olay<Durum>("durum", setDurum);
-    const u2 = olay<void>("odak-ara", () => { setSayfa("ara"); setOdak((n) => n + 1); });
+    const u2 = olay<string>("odak-ara", (m) => { if (m) setDisMetin(m); setSayfa("ara"); setOdak((n) => n + 1); });
     return () => { void u1.then((f) => f()); void u2.then((f) => f()); };
   }, []);
 
@@ -60,7 +61,7 @@ export const App: React.FC = () => {
       onBaglanti={(u) => void urlAc(u)}
       durum={<span>{durumMetin}</span>}
     >
-      {sayfa === "ara" && <AraSayfasi ayar={ayar} odak={odak} onAyarlar={() => setSayfa(YAN_AYARLAR)} kaydet={kaydet} indeksleniyor={durum.taraniyor} toplamOge={durum.taraniyor ? 0 : durum.toplam} />}
+      {sayfa === "ara" && <AraSayfasi ayar={ayar} odak={odak} disMetin={disMetin} onDisMetin={() => setDisMetin("")} onAyarlar={() => setSayfa(YAN_AYARLAR)} kaydet={kaydet} indeksleniyor={durum.taraniyor} toplamOge={durum.taraniyor ? 0 : durum.toplam} />}
       {sayfa !== "ara" && (
         <div className="ara-geri"><SimgeDugmesi simge={ArrowLeft} etiket={t(dil, "geri")} onClick={() => setSayfa("ara")} /><span>{t(dil, "menuAyarlar")}</span></div>
       )}
