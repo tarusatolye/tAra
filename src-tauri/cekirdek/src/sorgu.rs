@@ -62,7 +62,7 @@ struct Terim {
     tam_sozcuk: bool,
 }
 
-fn parcala(metin: &str) -> Vec<String> {
+pub(crate) fn parcala(metin: &str) -> Vec<String> {
     let mut v = Vec::new();
     let mut s = String::new();
     let mut tirnak = false;
