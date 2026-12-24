@@ -32,6 +32,10 @@ tauri-plugin-window-state = "2"
 tauri-plugin-drag = "2"
 trash = "5"
 
+[target.'cfg(target_os = "windows")'.dependencies]
+tokio = { version = "1", features = ["io-util", "net", "time"] }
+windows = { version = "0.58", features = ["Win32_Foundation", "Win32_System_RemoteDesktop"] }
+
 [profile.release]
 lto = true
 opt-level = 3
