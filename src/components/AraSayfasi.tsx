@@ -122,7 +122,13 @@ export const AraSayfasi: React.FC<Props> = ({ ayar, odak, disMetin, onDisMetin, 
   const surukle = useRef<{ x: number; y: number; i: number } | null>(null);
 
   useEffect(() => { void suruculer().then((l) => setListe(l.filter((s) => s.acik))); }, [ayar.kokler, ayar.koklerAyarli]);
-  useEffect(() => { if (disMetin) { setMetin(disMetin); onDisMetin(); } }, [disMetin]);
+  // Dışarıdan gelen arama süzgeçsiz açılır; yoksa öteki uygulamada görünen sonuç burada çıkmayabilir.
+  useEffect(() => {
+    if (!disMetin) return;
+    setHarf(false); setSozcuk(false); setYolda(false); setDuzenli(false);
+    setTur("hepsi"); setBoyut("0"); setTarih("0"); setKok("");
+    setMetin(disMetin); onDisMetin();
+  }, [disMetin]);
   useEffect(() => { girdi.current?.focus(); girdi.current?.select(); }, [odak]);
   useEffect(() => {
     const el = kutu.current;
